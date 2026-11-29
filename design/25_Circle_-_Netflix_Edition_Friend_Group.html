@@ -1,0 +1,653 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>25 Streaming</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600&amp;family=Montserrat:wght@500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#af8782", "on-surface": "#e5e2e1", "secondary-container": "#a00216", "on-secondary": "#68000a", "on-tertiary-fixed": "#410005", "on-secondary-fixed": "#410004", "on-primary-container": "#fff7f6", "on-tertiary-container": "#fff7f6", "on-primary-fixed": "#410001", "on-background": "#e5e2e1", "surface-bright": "#393939", "on-secondary-container": "#ffa9a2", "surface-container-lowest": "#0e0e0e", "on-secondary-fixed-variant": "#930012", "surface-container-low": "#1c1b1b", "on-error": "#690005", "primary-fixed-dim": "#ffb4aa", "surface-dim": "#131313", "surface-container": "#201f1f", "error": "#ffb4ab", "surface-tint": "#ffb4aa", "tertiary-container": "#e3122b", "on-tertiary": "#68000c", "on-tertiary-fixed-variant": "#930015", "surface-container-high": "#2a2a2a", "secondary-fixed-dim": "#ffb3ad", "tertiary-fixed": "#ffdad7", "tertiary-fixed-dim": "#ffb3ae", "error-container": "#93000a", "outline-variant": "#5e3f3b", "primary-fixed": "#ffdad5", "on-primary-fixed-variant": "#930007", "surface": "#131313", "surface-variant": "#353534", "on-primary": "#690003", "inverse-primary": "#c0000c", "on-surface-variant": "#e9bcb6", "secondary-fixed": "#ffdad7", "inverse-on-surface": "#313030", "secondary": "#ffb3ad", "primary": "#ffb4aa", "inverse-surface": "#e5e2e1", "background": "#131313", "surface-container-highest": "#353534", "tertiary": "#ffb3ae", "primary-container": "#e50914", "on-error-container": "#ffdad6" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "gutter": "1rem", "margin-lg": "4rem", "gutter-lg": "2rem", "space-2xl": "4rem", "space-xl": "2.5rem", "space-md": "1rem", "space-sm": "0.5rem", "gutter-md": "1.5rem", "margin": "1rem", "margin-md": "2.5rem", "space-lg": "1.5rem", "space-xs": "0.25rem" }, "fontFamily": { "body-sm": ["Inter"], "headline-lg": ["Montserrat"], "body-lg": ["Inter"], "label-badge": ["Montserrat"], "headline-md": ["Montserrat"], "body-md": ["Inter"], "display-hero-mobile": ["Bebas Neue"], "display-hero": ["Bebas Neue"], "headline-xl-mobile": ["Bebas Neue"], "label-action": ["Montserrat"], "title-card": ["Montserrat"], "headline-xl": ["Bebas Neue"] }, "fontSize": { "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }], "label-badge": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "display-hero-mobile": ["48px", { "lineHeight": "52px", "letterSpacing": "0.02em", "fontWeight": "400" }], "display-hero": ["96px", { "lineHeight": "96px", "letterSpacing": "0.04em", "fontWeight": "400" }], "headline-xl-mobile": ["32px", { "lineHeight": "36px", "letterSpacing": "0.02em", "fontWeight": "400" }], "label-action": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }], "title-card": ["16px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "600" }], "headline-xl": ["44px", { "lineHeight": "48px", "letterSpacing": "0.03em", "fontWeight": "400" }] } } } };</script></head><body class="bg-background text-on-surface font-body-md text-body-md min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-to-b from-surface-container-lowest/90 via-surface-container-lowest/60 to-transparent backdrop-blur-md"><div class="h-16 w-full px-gutter md:px-margin-md lg:px-margin-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-xs focus:outline-none" href="#"><span class="font-headline-xl text-headline-xl font-bold tracking-tighter text-primary-container uppercase drop-shadow-[0_0_12px_rgba(229,9,20,0.8)]">pepsis 25</span></a><nav class="hidden xl:flex items-center gap-space-md" data-active-classes="text-on-surface font-bold"><a aria-current="page" class="transition-colors duration-200 uppercase text-on-surface font-bold" data-path="home" href="#">Home</a><a class="font-label-action text-label-action text-on-surface-variant hover:text-on-surface transition-colors duration-200 uppercase" data-path="the-squad" href="#">The Squad (16 Members)</a><a class="font-label-action text-label-action text-on-surface-variant hover:text-on-surface transition-colors duration-200 uppercase" data-path="timeline-gallery" href="#">Timeline Gallery</a><a class="font-label-action text-label-action text-on-surface-variant hover:text-on-surface transition-colors duration-200 uppercase" data-path="memories-and-clips" href="#">Memories &amp; Clips</a><a class="font-label-action text-label-action text-on-surface-variant hover:text-on-surface transition-colors duration-200 uppercase" data-path="top-moments" href="#">Top Moments</a><a class="font-label-action text-label-action text-on-surface-variant hover:text-on-surface transition-colors duration-200 uppercase" data-path="my-list" href="#">My List</a></nav></div><div class="flex items-center gap-space-md"><button aria-label="Search" class="p-space-xs text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[22px]">search</span></button><div class="relative flex items-center"><button aria-label="Notifications" class="p-space-xs text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span></button><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(229,9,20,0.6)]"></span></div><div class="flex items-center gap-space-xs cursor-pointer group py-1 pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-on-surface transition-transform duration-200 group-hover:rotate-180">arrow_drop_down</span></div></div></div></header><main class="w-full pt-16 bg-background relative overflow-x-hidden"><div class="flex flex-col w-full">
+<!-- Cinematic Ambient FX Glow (Contained) -->
+<div class="relative w-full overflow-hidden">
+<div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[850px] h-[550px] bg-primary-container/15 rounded-full blur-[140px] pointer-events-none z-0"></div>
+<!-- 1. HERO SECTION (Netflix Full Bleed Billboard) -->
+<section class="relative w-full min-h-[92vh] -mt-16 pt-24 pb-20 flex flex-col justify-end px-gutter md:px-margin-md lg:px-margin-lg overflow-hidden select-none">
+<!-- Full Bleed Hero Backdrop Image with Scrims -->
+<div class="absolute inset-0 bg-cover bg-center md:bg-[center_top] scale-105 transition-transform duration-1000 ease-out z-0 filter brightness-[0.72] contrast-[1.12]" data-alt="Cinematic wide-angle photo of 16 charismatic young adult friends laughing together under golden neon city lights at midnight, cinematic film grain, shallow depth of field, anamorphic lens flare, moody dark atmospheric lighting with rich obsidian shadows and subtle crimson backlight accentuating silhouettes" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDz-Zkx_F9wY36XFKpv4JgFvM4Rt7xpa_6np8YMD5iATRUDbApcCAPSG_W0R7660w1vSvY0Ui2bnNOlIBgZ3woT1FKeDXJvc6aKiW2oKp3okrfa_Fu64vvP4ngZE9XAs-BSLFTQGMx8lhQDr4CZMQ2oCIrie4ArC0rOybsb5PBrn0l5dV4FnfTzi1_wn_CpEFylZOqBCrRmdFflUbZmfr3K7odyMCPBPT4UcaLZTAB0')">
+</div>
+<!-- Scrim Overlays: Multi-stage dark vignette & bottom canvas blend -->
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent z-10"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-background via-background/60 to-transparent z-10 w-full md:w-3/4"></div>
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_40%,rgba(229,9,20,0.18)_0%,transparent_60%)] z-10 pointer-events-none"></div>
+<!-- Content Billboard -->
+<div class="relative z-20 max-w-4xl flex flex-col gap-space-md">
+<!-- Series Stamp & Ranking Badge -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center gap-space-xs bg-surface-container-lowest/80 backdrop-blur-md px-2 py-1 rounded">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-ping"></span>
+<span class="font-label-badge text-label-badge text-primary-container tracking-wider uppercase">A 25 Original Series</span>
+</div>
+<div class="flex items-center gap-space-xs bg-primary-container text-on-primary-container px-2 py-0.5 rounded font-label-badge text-label-badge uppercase shadow-[0_0_16px_rgba(229,9,20,0.4)]">
+<span class="material-symbols-outlined text-[14px]">local_fire_department</span>
+<span>#1 in Friendships Today</span>
+</div>
+</div>
+<!-- Monumental Hero Title -->
+<div class="flex flex-col">
+<h1 class="font-display-hero text-display-hero uppercase tracking-tight text-on-surface drop-shadow-2xl leading-none">PEKSIS 25</h1>
+<span class="font-headline-md text-headline-md font-semibold text-on-surface-variant tracking-wide -mt-2">
+            25: The Five-Year Chronicles (2020 – 2025)
+          </span>
+</div>
+<!-- Metadata Bar -->
+<div class="flex flex-wrap items-center gap-space-md text-on-surface-variant font-label-action text-label-action">
+<span class="text-[#46D369] font-bold">99% Match</span>
+<span class="px-1.5 py-0.5 bg-surface-container-highest rounded text-on-surface text-[12px] font-bold">16+</span>
+<span>Unlimited Seasons</span>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider text-on-surface/90 bg-surface-container-high">Ultra HD 4K</span>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider text-on-surface/90 bg-surface-container-high">Dolby Atmos</span>
+<span class="hidden sm:inline-block text-on-surface/60">•</span>
+<span class="hidden sm:inline-block text-on-surface font-medium italic">"16 Souls, 1 Circle, Infinite Chaos"</span>
+</div>
+<!-- Tagline & Synopsis -->
+<p class="font-body-lg text-body-lg text-on-surface/90 max-w-2xl drop-shadow-md line-clamp-3">
+          From impromptu midnight gas station runs and sunrise summits to secret birthday surprises and collegiate triumphs. 
+          When chaos calls, the squad answers as one unstoppable ensemble.
+        </p>
+<!-- Call to Action Cluster -->
+<div class="flex flex-wrap items-center gap-space-md pt-space-xs">
+<button class="group flex items-center gap-space-xs px-space-lg py-2.5 bg-on-surface text-surface-container-lowest font-headline-md text-headline-md rounded hover:bg-on-surface/90 transition-all duration-200 active:scale-95 shadow-xl" id="heroPlayBtn" type="button">
+<span class="material-symbols-outlined text-[28px] group-hover:text-primary-container transition-colors">play_arrow</span>
+<span>Play Story</span>
+</button>
+<button class="group flex items-center gap-space-xs px-space-lg py-2.5 bg-surface-container-high/80 text-on-surface font-headline-md text-headline-md rounded hover:bg-surface-container-highest transition-all duration-200 backdrop-blur-md active:scale-95" id="heroInfoBtn" type="button">
+<span class="material-symbols-outlined text-[24px]">info</span>
+<span>More Info</span>
+</button>
+<button aria-label="Add to Favorites" class="w-11 h-11 rounded-full bg-surface-container-high/80 backdrop-blur-md flex items-center justify-center text-on-surface hover:text-primary-container hover:bg-surface-container-highest transition-all active:scale-90" id="addToListBtn" type="button">
+<span class="material-symbols-outlined text-[24px]" id="favIcon">add</span>
+</button>
+<button aria-label="Toggle Sound" class="w-11 h-11 rounded-full bg-surface-container-high/80 backdrop-blur-md flex items-center justify-center text-on-surface hover:bg-surface-container-highest transition-all active:scale-90 ml-auto" id="heroAudioToggle" type="button">
+<span class="material-symbols-outlined text-[22px]" id="audioIcon">volume_up</span>
+</button>
+</div>
+<!-- Thematic Micro Badges -->
+<div class="flex flex-wrap items-center gap-space-sm pt-space-sm">
+<span class="text-[11px] font-label-badge uppercase tracking-widest text-on-surface-variant/70">Archive Badges:</span>
+<span class="px-2 py-0.5 bg-surface-container-low/70 rounded text-[11px] font-mono text-on-surface-variant">#LIMITED_EDITION_MEMORIES</span>
+<span class="px-2 py-0.5 bg-surface-container-low/70 rounded text-[11px] font-mono text-on-surface-variant">#UNFILTERED_LAUGHTER</span>
+<span class="px-2 py-0.5 bg-surface-container-low/70 rounded text-[11px] font-mono text-on-surface-variant">#BROTHERHOOD_SISTERHOOD</span>
+</div>
+</div>
+</section>
+<!-- 2. FLOATING INFINITE MARQUEE (Candid Polaroid Strip) -->
+<section class="relative w-full py-space-xl overflow-hidden bg-surface-container-lowest">
+<div class="px-gutter md:px-margin-md lg:px-margin-lg pb-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary-container text-[20px]">photo_camera</span>
+<h2 class="font-label-action text-label-action uppercase tracking-widest text-on-surface-variant">Live Memories Feed • Unscripted Strips</h2>
+</div>
+<div class="text-[12px] font-mono text-on-surface-variant/60 hidden sm:inline-block">Auto-scrolling • Hover to pause &amp; zoom</div>
+</div>
+<!-- Marquee Track Wrapper -->
+<div class="relative w-full flex overflow-x-hidden group cursor-grab" id="marqueeWrapper">
+<div class="flex gap-space-md shrink-0 animate-[marquee_45s_linear_infinite] group-hover:[animation-play-state:paused] py-space-sm pl-gutter">
+<!-- Polaroid 1 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="A candid sunset film photo of friends laughing on a beach shore in Bali with coconut drinks, warm orange backlight and vintage grain" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuANGtDs6l7RC0EPys0PDDJe5FzS07cGQnRr2aujsMg9doD9NJt8mLF8twYqat0Q6veGxC9APP_lIZMX7SpEaebevG5vEDM2uCFUv_wMaQTKLoxjrmZauI7bwQvGudSSDsSfYU9KnywxvVeL03pD0Yufe1pmB9Fcl62uV63LppLA6rll_i3OGduHhkTStGQda8UmtWMPYekInXYjr-HlaeCFFsq3Q0gV99s3Vs3yQIr-')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Bali Trip '23</span>
+<span class="text-[10px] font-mono text-primary font-bold">JUL 2023</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">Sunset coconut challenge &amp; night swimming</p>
+</div>
+<!-- Polaroid 2 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="Late night cozy diner table covered with milkshakes, french fries, and smartphones with glowing screens as friends debate vigorously, moody overhead warm bulb" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC2ZV7DMrPDBA0XJ-O2fqg3vacrbK7gKShRcFGdGPDEOzCa1nQg-ht2-rTtq4HKeUmJ7xsUU4k8n56RxucYPjHJex7O1pEq5Y9KchffXONrOLrg6mQxtOqd39rjP_uSI2ToeeKKkcwbODE5iFM89vhCkqHMk8WHJBVLansHhPoN6FIQaPAgxsFkbExNmPKaT_OzxiZyPEN8J-LB2rBLF7C4D3PTFSdmh6cwKrn3y1Bn')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Late Night Diner 3AM</span>
+<span class="text-[10px] font-mono text-primary font-bold">NOV 2022</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">Philosophical debates over mozzarella sticks</p>
+</div>
+<!-- Polaroid 3 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="Celebratory graduation day photo with university caps flying into clear blue sky, smiling young adults hugging in black gowns" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBojVJGVl3Sa1H1HDmquf8eOQ5twkjA93_6k6jTzLe1Tf6IjJf_2cXXdscYhvwsCH3XU-Nze4fyniuCkDHALQM_yUVH88MHDMVcEJEVAXpH3upAsC3OxKxP-QSy84_OY29Y7hHi8hwC7TA6KYAuhZXf7uvtiOx_sPceI7VZAESet_YFnoZ0x_sNM1dqHKgNaQ-eUdSvRCjnatzecNpc5fVPFQ-PyqOFIMxaGry9sMct')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Graduation Season</span>
+<span class="text-[10px] font-mono text-primary font-bold">OCT 2024</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">All 16 crossed the stage together!</p>
+</div>
+<!-- Polaroid 4 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="Campfire glowing orange against pine trees in foggy mountain valley with friends huddled in blankets roasting marshmallows under starlight" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBJVPe6puPYlW76rYyK_lVnAX3ryDOSgpPJVVZqDbRtFKqgBbgqZudwkM8judG1nTxRxbReEjDqdwn86WYFtR8Yq9Zo2Orx7hxQklMIHt1NkjH89F_hlBA64evwxmVqStVF2ngMPsjPl8HkN1nlDZmXYLPnf6zA8qclRS1sqGpIz_Eh5nHhtVZJcjUA3dcogWecjWzPUS8mfPWhlFz_pFIPHSoMS5kg1e8n7IlE78C0')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Campfire at Dieng</span>
+<span class="text-[10px] font-mono text-primary font-bold">AUG 2021</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">Spooky stories and burnt sausages</p>
+</div>
+<!-- Polaroid 5 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="Living room floor crowded with gaming controllers, laptops, pizza boxes and friends screaming in excitement during multiplayer tournament" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAXcp_9NMNTvq2-i9YBgwvP82DfTGolnWq6vB0DteVZ4S4CzxzhfzU4p2XUZzOXOSTt_Ql2hWxqG-sa_0KjG-e5JvuHP5R8x3MnRNwo0MKNsUcXaLmePQ95DQ58JKIsQ-CicQbsgr9xC7DiFtMnGzTRFGqzMOBxdapfjPpo2ctzxBJk_Kor7af6IkpjWKuwuTK9vVh1gSz-fX_MurC1kMpksKl_zYAI1ri101yrf4HV')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">48h Gaming Marathon</span>
+<span class="text-[10px] font-mono text-primary font-bold">JAN 2023</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">Tournament glory &amp; spilled iced tea</p>
+</div>
+<!-- Polaroid 6 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="Vibrant karaoke room with neon purple lighting, friend singing passionately into microphone while friends cheer enthusiastically" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBLmqR1OxdFQ5csaUAwuZIqFltuMCjP3LaY6i4X0rmxy6b7eTD0K4LN5NfvVcAgGkKX9c__4A_9P8viIoqKMHs10M1ZKcN-h60IupeDwt9B_VOaM085uKUyz9NzVsbKEV4PyNv3W5vIGuAxicXVAyUB4AxLiRWKBAo7oqC81JU_IoqahpoHbJ4ooCuvN4r50fC2V7HEvoSFaySLvjp8Xg6miAC4kHvSFfZm-oHutpSl')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Karaoke Meltdown</span>
+<span class="text-[10px] font-mono text-primary font-bold">FEB 2024</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">Lisa hitting the impossible high notes</p>
+</div>
+</div>
+<!-- Repeated loop for infinite continuity -->
+<div aria-hidden="true" class="flex gap-space-md shrink-0 animate-[marquee_45s_linear_infinite] group-hover:[animation-play-state:paused] py-space-sm pl-space-md">
+<!-- Duplicate 1 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="A candid sunset film photo of friends laughing on a beach shore in Bali with coconut drinks, warm orange backlight and vintage grain" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDP4oG_o__CJJRzVXWtJ5i9O6qY9A59VJO1mT7I9nKDSMKZ2M7c05r1B7Jurmi1UXDDUvs3snHK8zU9qJ4FwLCLqalGZeYifKz2IYj5aGocOYWXkQ7zgbedxuAg1x2b9I5UHcKmFfxCqDYPGvKonY4q9noiDXQNZl_47b11__GMiH7YYRY1rQfqpUHUIRacspRE_HccYVBbZxE8XVavjtpJ2xj8A282pJRIXRVO-Qnh')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Bali Trip '23</span>
+<span class="text-[10px] font-mono text-primary font-bold">JUL 2023</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">Sunset coconut challenge &amp; night swimming</p>
+</div>
+<!-- Duplicate 2 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="Late night cozy diner table covered with milkshakes, french fries, and smartphones with glowing screens as friends debate vigorously, moody overhead warm bulb" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAtnRCie0hnW_dIOh2U5S4uHR63eRbofWb7U_DCa2cTYEZ686Y74fyKJ9y-zEhQOraPYhDd8wWnj_opnfG9EsG2mXMhTk_NZ4AwGOWjnVBn9-mC7Iha2zqJGvQ9nnBDk4LLnxDwd24lHhFy4vIqZT4pFNULFlPZ9Vyz5LH1caOFyeN3jIuLssojTE5YF0aU4w7v-2nVZ-hKaqcBJGZBzjxfKysOcwdp22EutpGR-ieL')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Late Night Diner 3AM</span>
+<span class="text-[10px] font-mono text-primary font-bold">NOV 2022</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">Philosophical debates over mozzarella sticks</p>
+</div>
+<!-- Duplicate 3 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="Celebratory graduation day photo with university caps flying into clear blue sky, smiling young adults hugging in black gowns" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCO1gdw8JUpFCvf42rcUZRwOYheXIVoa_uBcMTR7LrzXTyoE2nDRRvTIAeXePP4vieeENS8paxQ9k-r2h5_DAeRvMD2mqJMO3x9YDji57eSXwp3DTadfIWLlziQ0nseM8Gen9_vRZEPFLe1BmcTEvSWbj2tDzGL93cpO0SRxbpX5dUk0F6VwYVyzEL1Cd17E5O8XtL1lwLvARWGnq4U5N2r14SIMYtoUOt23Im56M-7')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Graduation Season</span>
+<span class="text-[10px] font-mono text-primary font-bold">OCT 2024</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">All 16 crossed the stage together!</p>
+</div>
+<!-- Duplicate 4 -->
+<div class="relative w-64 p-3 bg-surface-container-high rounded shadow-xl hover:scale-105 hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-40 bg-cover bg-center rounded" data-alt="Campfire glowing orange against pine trees in foggy mountain valley with friends huddled in blankets roasting marshmallows under starlight" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAV2uP7gdQIvIkYYt2576qa33IyfquoOQ1KHxMsxlyXqMtQdiCGTZwYu2YgbmaGPBe12WvXPSXmzKFjslX6KZlJXRofEtg0HwI28qJx9XnzJV_Ufm0ARo2BzrxQMi75Og7Q-_-iJJ6Q233ofv45tTzgTZBrxtZGjOgueyWWmayaDqiXVQVy5R3AOYB4CzGhfNw0n9TT3RovD2CununU8RtRq2bhb9hvmI0mpOra2MSG')"></div>
+<div class="pt-2 flex justify-between items-baseline">
+<span class="font-headline-md text-[14px] text-on-surface">Campfire at Dieng</span>
+<span class="text-[10px] font-mono text-primary font-bold">AUG 2021</span>
+</div>
+<p class="text-[11px] text-on-surface-variant line-clamp-1">Spooky stories and burnt sausages</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. TOP CAST: 16 LEGENDS OF 25 (Dynamic Expandable Cards) -->
+<section class="relative w-full py-space-2xl px-gutter md:px-margin-md lg:px-margin-lg flex flex-col gap-space-lg" id="squad-cast">
+<!-- Section Header & Filter Controls -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-primary-container font-label-badge text-label-badge uppercase tracking-wider">
+<span class="material-symbols-outlined text-[18px]">stars</span>
+<span>Character Roster • Unlimited Seasons</span>
+</div>
+<h2 class="font-headline-xl text-headline-xl text-on-surface uppercase tracking-tight">
+            Top Cast • 16 Legends of 25
+          </h2>
+<p class="text-on-surface-variant font-body-md text-body-md">
+            The core ensemble behind every spontaneous roadtrip, all-nighter, and unforgettable milestone.
+          </p>
+</div>
+<!-- Filter Pills -->
+<div class="flex flex-wrap items-center gap-1.5 p-1 bg-surface-container rounded-lg">
+<button class="filter-pill active-pill px-3 py-1 rounded text-label-badge font-label-badge uppercase tracking-wider text-on-primary-container bg-primary-container transition-all" data-filter="all">All 16</button>
+<button class="filter-pill px-3 py-1 rounded text-label-badge font-label-badge uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-all" data-filter="founders">Founders</button>
+<button class="filter-pill px-3 py-1 rounded text-label-badge font-label-badge uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-all" data-filter="chaos">Chaos Makers</button>
+<button class="filter-pill px-3 py-1 rounded text-label-badge font-label-badge uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-all" data-filter="brains">The Brains</button>
+<button class="filter-pill px-3 py-1 rounded text-label-badge font-label-badge uppercase tracking-wider text-on-surface-variant hover:text-on-surface transition-all" data-filter="night">Night Owls</button>
+</div>
+</div>
+<!-- 16 Cast Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-md pt-space-xs" id="castGrid">
+<!-- Member 1: Alex -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="founders brains"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Alex leader photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBe4FEk-rFJRuuadK0lcqqC9rglRBbMNsGyRWV8Ob-qyrR804wuuKwxIAmS9chDS0X3neKcuVXGatVmHwfpGastcKWd3D5Bc9Txcb_8wLaRbrgiXP0I8jb0xhaBxseFAwWcAMa_E7_4F0fSy_qP7rmetakyJ210FDtwGCC0iEyPjdBuxfk-Xu9HR2lwHhHdE6FwbYRJ9YyT1IYPrAes8Za02Y3PxirTGJDJkFBoOWJ8')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary-container text-on-primary-container">The Captain</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Alex</h3><p class="text-[12px] text-on-surface-variant">Leader &amp; Visionary</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@alex.squad</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Trust the plan, guys. I rented a 16-person van."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Bromo Summit</span></div></div></div>
+<!-- Member 2: Sarah -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="founders"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Sarah photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBcao5pJ4ubSqSZaXwVLlTZfm0yKEbZgujpPd86nckJVB40yBXFhnz6Y4VNrfsJH-_fIkMaYFTCtcBlRF1tN2UqSA-ejkqDUFS4qAtk18ZFkNfyLkd6JDuKet8oVzRRcz08di6JwZqq_9tQ8MV5jIbb1q2OqgoaBjuYhvG1kBdygxzkG7CR6rSCXmmwuIiXFtekOu1yVQwvnR18AMujjuTUIXpMz3u8utIkhNdMhK-1')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Director</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Sarah</h3><p class="text-[12px] text-on-surface-variant">Memory Keeper</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@sarah.snaps</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Hold that pose! 35mm grain hits hard."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Bali Sunset</span></div></div></div>
+<!-- Member 3: Dimas -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="chaos"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Dimas photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuACBnjIgqO_ollANMKPnU5IPArGtIJ1QoMtqKRHyrrtnCvnHr04Qv9s6lZ2_e2ZgKPPyvZsZ26BRPvA3Ab6deqT41vmuUwiioJ7hIS8bgo5-Oj2N9wDOy-C2x5muoU7y6d2K2drjSCgNOiL7nd2bdcfdSwFUmYNHcMe__dLfyvQCj6gxT1nGTkZjUhy9-0ocHd9cIzWusGSWEEscn3wqG6cLTlUipYruG0pDj6-3dlu')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-secondary-container text-on-secondary-container">The Hype Man</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Dimas</h3><p class="text-[12px] text-on-surface-variant">Aux Cord DJ</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@dimas.vibes</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Give me the aux or this trip is cancelled."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Car Karaoke</span></div></div></div>
+<!-- Member 4: Maya -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="founders brains"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Maya photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuACe9_TSpvjpFsITCRge35Bw3HKH9tUWqFQ3Epce3imCcO9zfzlK2GwF3VdsRmhiYuF0tM-Lw3KCZYCMCBHzio4vhtrOPmZ6LXDgACJDg1X6i2uDMCgkaupLFA5B-EiRpijvsD5BNmPM2a_hakmQNceB-wkNE5wV8Hl_XIxDtAesR8AQThil6TR4ET6uwbRb7hix_N0VPJ4uU8PIZoP6QRgTebo58Cfyo8Y5h-W3g9k')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Anchor</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Maya</h3><p class="text-[12px] text-on-surface-variant">Voice of Reason</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@maya.plan</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"I already budgeted the gas, toll, and snacks."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Villa Itinerary</span></div></div></div>
+<!-- Member 5: Kevin -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="chaos"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Kevin photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBOF6-jwGt6dSeg3Pw7CONMOra6ozo9Vlwe0bvHVp9aSE8OV0Fh0FuZlI8aOCriRB3Y8j9hGokUG4pSPKgXdIucMNmlipJXY-R4zGUx6fTv5kU6kx2d7jxbJhuSUYn1oMZtf74m53JrmfZG5n64q5v7lt1kcBzrEeoUvG6Ucyl8S3F3_4k0rL95MPV6JFlM8KD5bYhkzGVzJg67We_XKtwieGc1JkA_DhlNR6AbGDy9')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Chef</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Kevin</h3><p class="text-[12px] text-on-surface-variant">Grill Master</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@kevin.cooks</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"No one sleeps on an empty stomach in this squad."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2021</span><span class="text-primary font-semibold">BBQ Night</span></div></div></div>
+<!-- Member 6: Nadia -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="chaos night"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Nadia photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBdxfguKKfXw1MH226Wmz97LIydzGhZiWQqngfrtOr4-HLbeGO-t4Vglt8PifYAZ3FaRWyuK-opRFr60p5bpO319d0k1-Zb55CwFcr5KzZ_Fa-kGPRlYbTivj5mcukSPjiBURZgbybpulnSr_PRvYG0ohABZqwvlgiZ7BluqB3qAFNnuUQAUDIffB4KXJdAmdEmKA6q_-tbv2PowKkQFZAx5m-BKpHRbXGcNCBGbr9_')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Storyteller</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Nadia</h3><p class="text-[12px] text-on-surface-variant">Gossip Queen</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@nadia.tales</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Gather around, you will NOT believe this."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Late Night Tea</span></div></div></div>
+<!-- Member 7: Ryan -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="night brains"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Ryan photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA0qAfxK7mnNSHD-Nahv7E_n8uo1Ww8hxGZ76XM1E5_6xbIhAAjKp4CVuYu6pK4lb9NQse3n_BU8Smw_gpOOs2RCYJHkz0i4evAMhwcwq16mWkd9_uR-aF4VZUv_v_G6B04FWfjk_-xElDCFXZHl5CDDrt4Ve_5W1muQuMx1ipxwlDt8xU2uNF5AaisY0RbNesGg8NbehB2_bhuZVD6VRBTCeWaAuK2wJGYnb15sN-W')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Night Owl</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Ryan</h3><p class="text-[12px] text-on-surface-variant">2 AM Gamer</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@ryan.gg</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Sleep is temporary, Diamond tier is forever."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2021</span><span class="text-primary font-semibold">LAN Party</span></div></div></div>
+<!-- Member 8: Chloe -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="founders"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Chloe photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDcxQ9lH7q-pguNV2gyJgGoW_ydcFLCHTXfG0KVWcRMUUD9uXwMCRt_xXyfLatviiA65IyzaabDMlBbWF26MwpVpWkInanIjjYIERnjD7_9g-PnAXZx6uBZeZKKeieOsTdpZJYOzCMLAgQ1eL17Gq-FXjoUvr_TaXnQHxCcwRcUFGxoFDKgVsJciyzvSpmypoQl_bWcVHoQsPoG3B7pW2FQWSXsFg3gVtcZF3SgFvXq')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Sunshine</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Chloe</h3><p class="text-[12px] text-on-surface-variant">Good Vibes</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@chloe.sun</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Group hug right now or nobody gets any boba!"</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Beach Sunset</span></div></div></div>
+<!-- Member 9: Bima -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="chaos"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Bima photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCk-6HH4sN9UGfzmXVKZhGNo2nxU1eskKxGkMC7kr4FPKFXh_mRIpqDlaSSyYZ_WUGuRiL0orvJLduUrOv6lIjjgORUb_VXQqy4X5nl36-rfTLev7HgfKZJrEcYjDEELS9Y5qBKBYdKRzRGTbmrimS696vTvv53AE9UrXY1UybMcb7WFBBUBoib22Z-ElyJoifV-gD4RBt8hnxcHOaAi57KgaHou318zjTTA8xuMSnZ')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Navigator</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Bima</h3><p class="text-[12px] text-on-surface-variant">Roadtripper</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@bima.trail</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Maps says right, but that trail looks epic."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2021</span><span class="text-primary font-semibold">Coast Drive</span></div></div></div>
+<!-- Member 10: Anya -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="brains"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Anya photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCt_TSYx6e70xxP7fByAUm_GaRcs2TMoF5wcHRzQdOpFV5aC2JDxLBOeEwgpYhfVsKaDs_Pm9JIM2N_iLWdElreHxqB3nVD5jLdC2RWmdJVAXpIiXG5DRJtHCHMvsahMx6x68VfH7T0af4QGJdpq3pXoE_Ty85tQIkZH2S2KXw7n15TuxatG-cR_nq0XqdtV8xjhDjgk_Gb58phnfDG1apI5WU1JGktpBza6h7xtubQ')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Cinephile</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Anya</h3><p class="text-[12px] text-on-surface-variant">Movie Buff</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@anya.cinema</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Notice how the color grading sets the mood?"</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2021</span><span class="text-primary font-semibold">Film Marathon</span></div></div></div>
+<!-- Member 11: Reza -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="brains"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Reza photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDr6_ML2wpGqLJRDrCkF3qCgGZGt9ACwmR4tla-rL5sPjMsAtSbiUTHsd3Uvk9IiPdMv5jVrhv0jPM-q1oB7y0jBESr3Rv25D7e0mWgUkAdBnghJ_sJo52CZJmhxJViFt0ChJ5OgGsMDIosfkzu8_hjWf7ct_WEczFjGKKBpbF2OO70_KdvgXasbQXmZfxIdaE91KPBYhd-_gXSWt0Jf3JfCOPmcvNnwLwpZOT6_Ku0')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Tech Guru</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Reza</h3><p class="text-[12px] text-on-surface-variant">Gadget Specialist</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@reza.gadgets</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Wait, let me hotspot the portable router."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Drone Footage</span></div></div></div>
+<!-- Member 12: Tara -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="chaos"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Tara photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBOzLBYYQm8bnd87KtS6B0BoB0pXKben9OwPfWQb3gyWH4K6ctUUAbKkU79NARlbY8riUPJCT83Ycui66NtRBYPxOQnVRExPMpNVjrc2x1raLzKg-vcasbjscOOTUKfusjPC6EdxQ8gSfy0hNrdIKh6YmbUiNmrk_4qEwJ55hwDLYZoZBnj4ojBkQx_SiDO6RUnzRZb-PSybPm0Pl-4_nX7xzZ3R-SI8SQRGxXg5UHG')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Fitness Freak</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Tara</h3><p class="text-[12px] text-on-surface-variant">Sunrise Hiker</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@tara.peak</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Rise and shine! The summit is only 8km away!"</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2022</span><span class="text-primary font-semibold">Mount Prau</span></div></div></div>
+<!-- Member 13: Fikri -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="chaos night"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Fikri photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAnrLbJ09EYnxUryzIlBojaa2YKCeD04sWIuNtwremHaxJ2plPRbh4vcOXGMI903bwxp4KC_yn4nfUNjLCBuyIvES4BUk0qCi4mU-trmqiz_P9Nr2eOzvM1SjyveunzYV9k2Zl6Tl3y9AjLRBR8rWFKCzlcuJrcbHbdnRL2vUouBdE-wXNgMf_HyJDR6TubAbTG3qJPwy2QDoIx3aDfyFx32h1xMekU7VWQ_8MZQ4Wf')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Meme Dealer</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Fikri</h3><p class="text-[12px] text-on-surface-variant">Group Chat MVP</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@fikri.memes</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Sending this sticker with zero context."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Sticker War</span></div></div></div>
+<!-- Member 14: Elena -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="founders"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Elena photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCvnSEdMx9ItuGTJ44FkRQ5leBTAM1Tfqo_5dQ6UIMX5mugFfcpzP9GEvlZg22cJpOzfn4Sl09l2x0aaOWph9HIhWa8UZ-AxkT0ERn2rMKhS8pLK2jRCBl4SVqT7fCqKLOHclq7Sn5hONi9veHqAEVuqJwckgHi8YKhLXFH8fL4e1JlYN_tOwuliWeY2uzgGkc_ckgKvit_zDNK7LCN3YIp8ZDLQB2Wg6aLhBuILphR')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Artist</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Elena</h3><p class="text-[12px] text-on-surface-variant">Visual Stylist</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@elena.atelier</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Every messy memory looks poetic."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2020</span><span class="text-primary font-semibold">Studio Paint</span></div></div></div>
+<!-- Member 15: Danu -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="brains"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Danu photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCROq9cDC7iRt83cQuvxvNiB-BegZKhwpJvCAyZeX4iW1tQcMowcH2-w7S47v0YNeownc2I8gkKvTbTlv4DM1Pdd7ej6j5Dax70DBpYkXlEkwCT7FPBnoIcRKloSnJoLqvqvGkDyE6stE6f0bMmY4pHlzeKGZDq77WIRjbwMnnp3KVNNAjnl7oZzwkOrmTjbangu9vEi3L41XLNCghPQ5TLiBmZYqzCrH9V4QpRnvp9')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Banker</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Danu</h3><p class="text-[12px] text-on-surface-variant">Split Bill Master</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@danu.fin</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"You owe $4.87 for the extra iced tea. Pay up."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2021</span><span class="text-primary font-semibold">Splitwise Glory</span></div></div></div>
+<!-- Member 16: Lisa -->
+<div class="cast-card group relative bg-surface-container rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:z-30 hover:shadow-[0_16px_36px_rgba(229,9,20,0.3)] flex flex-col opacity-100 translate-y-0" data-category="chaos night"><div class="relative w-full aspect-[4/5] bg-surface-container-high overflow-hidden"><div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" data-alt="Lisa photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCgQVdvABTu-pM0FCZKE6H0vv-YidOuzwGxe2B7YCQut2MdCnS2ZD_K3rawfsxDY594-mQC--cH_wA9JLYv1vpZ61eOTpo-EUKOr5_SrSLYZVkxbrV6NotSuC-rHitKdcBloXAu0gcD1-kYjsxQWoLEH4Wv4GE2cuBwZ4AYRc7k0pl89y05bBkf4dmLzybv6_PhD1vCshSVtapw04IeSySDU7DO-rHdUiu99bqXmRi_')"></div><div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div><span class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-primary">The Vocalist</span><div class="absolute bottom-2 left-3 right-3 flex items-end justify-between"><div><h3 class="font-headline-md text-headline-md text-on-surface font-bold">Lisa</h3><p class="text-[12px] text-on-surface-variant">Karaoke Champion</p></div></div></div><div class="p-3 sm:p-4 flex flex-col gap-2 bg-surface-container"><a href="https://instagram.com/" target="_blank" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all text-[12px] font-medium group/ig"><span class="flex items-center gap-1.5 font-mono text-[11px] sm:text-[12px]"><span class="material-symbols-outlined text-[16px]">photo_camera</span>@lisa.songbird</span><span class="material-symbols-outlined text-[14px] opacity-70 group-hover/ig:translate-x-0.5 transition-transform">arrow_outward</span></a><p class="text-[12px] italic text-on-surface/90 line-clamp-1">"Queue up Bohemian Rhapsody and step aside."</p><div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant pt-1 border-t border-surface-container-high"><span>EST. 2021</span><span class="text-primary font-semibold">Karaoke 4AM</span></div></div></div>
+</div>
+</section>
+<!-- 4. TIMELINE & MEMORY GALLERY (Horizontal Scroll Rail with Half-Shadow Hover) -->
+<section class="relative w-full py-space-2xl bg-surface-container-lowest overflow-hidden">
+<div class="px-gutter md:px-margin-md lg:px-margin-lg flex flex-col md:flex-row md:items-end justify-between gap-space-sm mb-space-lg">
+<div>
+<div class="flex items-center gap-space-xs text-primary-container font-label-badge text-label-badge uppercase tracking-wider">
+<span class="material-symbols-outlined text-[18px]">movie</span>
+<span>Season Milestones</span>
+</div>
+<h2 class="font-headline-xl text-headline-xl text-on-surface uppercase tracking-tight">
+            Episodes &amp; Memories • Cinematic Journey
+          </h2>
+</div>
+<!-- Scroll navigation cues -->
+<div class="flex items-center gap-space-md">
+<span class="text-on-surface-variant/80 font-mono text-[12px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] animate-bounce">arrow_forward</span>
+            Scroll rail or use arrows
+          </span>
+<div class="flex items-center gap-2">
+<button aria-label="Previous memories" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface hover:bg-primary-container transition-colors" id="galleryPrev" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<button aria-label="Next memories" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface hover:bg-primary-container transition-colors" id="galleryNext" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Horizontal Drag & Scroll Rail -->
+<div class="flex gap-space-lg overflow-x-auto px-gutter md:px-margin-md lg:px-margin-lg scroll-smooth pb-6 pt-2 select-none" id="galleryTrack">
+<!-- Episode 1 -->
+<div class="group relative w-80 sm:w-96 shrink-0 aspect-[16/10] bg-surface-container rounded-lg overflow-hidden cursor-pointer shadow-lg hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Old campus lawn courtyard where college students meet for the first time under autumnal trees, warm nostalgic tones and vintage aesthetic" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBJCpGJapG9_cng6E4n6oYaOD_OxzgG1_lmiMjaZd5rNFfB3nUaywcMOeq0B1jRuGpwI34p1Q74_u61QMnfCXJPqymhF9qrZWEG81QpSWbqy3wwSg1E_w5YUWvb2Sa6-56we9YyYFtYB_0fZ-IMq60UrtQ8Q868hLVF1tBXKPA4M_PHbzwn_TjTL6PO-dAYNBObnV-i-jBEItoODm6lfOC7TiquRymwN3GWZ0Agn0CS')"></div>
+<div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/80 text-on-surface text-[11px] font-mono backdrop-blur-md">S01 • EP 01</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded bg-primary-container text-on-primary-container text-[11px] font-bold">2020</div>
+<!-- Half Shadow Slider Hover State -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/85 to-transparent translate-y-[52%] group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-5">
+<span class="text-[11px] font-mono text-primary font-bold">OCTOBER 12, 2020 • CAMPUS COMMONS</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">The First Meet: Accidental Table</h3>
+<p class="text-[12px] text-on-surface-variant line-clamp-2 mt-1">
+              One shared wooden table, sixteen strangers, and an impromptu debate over local iced coffee that lasted four hours.
+            </p>
+<div class="flex items-center justify-between pt-3 mt-2 border-t border-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<span class="text-[11px] text-on-surface/80 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Bandung, ID</span>
+<button class="px-2.5 py-1 bg-primary-container text-on-primary-container rounded text-[11px] font-bold hover:bg-on-surface hover:text-surface-container-lowest transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">play_circle</span> Watch Tape
+              </button>
+</div>
+</div>
+</div>
+<!-- Episode 2 -->
+<div class="group relative w-80 sm:w-96 shrink-0 aspect-[16/10] bg-surface-container rounded-lg overflow-hidden cursor-pointer shadow-lg hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Dramatic volcanic mountain sunrise with silhouetted friends standing on a wooden viewpoint looking at sea of clouds, orange and pink morning sky" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBhs5IAnpDw_4kAkVJUvN2Ywpkn2rp7jbURE2SnX0K8sjbV58RRCEO4u9OoNeSojTR7e0TJotDM88deSfvlAUMJjLMvFNq-Wd8VOw33UbNdgw8IzvDag0lDzcO_ee1Ob4iN57hksC1CJAyWVIregWuVx6t6M5T1DZkEA-SfBCreBW-QK9AMimgiuni0eG3THHtGlS_fDsfRF7qBcXo01aTHffrur3E_NlRzoakdF1rM')"></div>
+<div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/80 text-on-surface text-[11px] font-mono backdrop-blur-md">S02 • EP 04</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded bg-primary-container text-on-primary-container text-[11px] font-bold">2021</div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/85 to-transparent translate-y-[52%] group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-5">
+<span class="text-[11px] font-mono text-primary font-bold">JUNE 18, 2021 • MT. BROMO CALDERA</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">Bromo Sunrise: 2°C Survival</h3>
+<p class="text-[12px] text-on-surface-variant line-clamp-2 mt-1">
+              Freezing winds, hot instant noodles, and the unforgettable moment the golden sun broke through the misty caldera.
+            </p>
+<div class="flex items-center justify-between pt-3 mt-2 border-t border-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<span class="text-[11px] text-on-surface/80 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> East Java, ID</span>
+<button class="px-2.5 py-1 bg-primary-container text-on-primary-container rounded text-[11px] font-bold hover:bg-on-surface hover:text-surface-container-lowest transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">play_circle</span> Watch Tape
+              </button>
+</div>
+</div>
+</div>
+<!-- Episode 3 -->
+<div class="group relative w-80 sm:w-96 shrink-0 aspect-[16/10] bg-surface-container rounded-lg overflow-hidden cursor-pointer shadow-lg hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Retro 24-hour city diner illuminated with amber neon signs at 3am with pancakes and laughing friends sitting in booth, cinematic mood" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCRn6BCvhNpY2uCXLyNefF_CFChY65bVXj5GwreyJgo5OXUcviGGJplGBz-zKaq0is911qwKRhEaKrgnf8HXmDGfopNxIbKAbmDwFdAQqWveF-apfniMgnBhS9BYN7EvbAR6tQAKO2ZzdIH90I65IRsVQ8jmm-uA8hDdKbMQmzcBhR81qNEMG9ot8UCHtyId_xsx7tTp9zCr-tMNfVUtWRIpeqR4e3WtdMu_-NmNPBG')"></div>
+<div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/80 text-on-surface text-[11px] font-mono backdrop-blur-md">S03 • EP 02</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded bg-primary-container text-on-primary-container text-[11px] font-bold">2022</div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/85 to-transparent translate-y-[52%] group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-5">
+<span class="text-[11px] font-mono text-primary font-bold">DECEMBER 03, 2022 • DOWNTOWN METRO</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">The 3AM Diner Confessions</h3>
+<p class="text-[12px] text-on-surface-variant line-clamp-2 mt-1">
+              When study sessions turn into vulnerability circles over limitless hot fries and chocolate toast.
+            </p>
+<div class="flex items-center justify-between pt-3 mt-2 border-t border-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<span class="text-[11px] text-on-surface/80 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Metro Diner, ID</span>
+<button class="px-2.5 py-1 bg-primary-container text-on-primary-container rounded text-[11px] font-bold hover:bg-on-surface hover:text-surface-container-lowest transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">play_circle</span> Watch Tape
+              </button>
+</div>
+</div>
+</div>
+<!-- Episode 4 -->
+<div class="group relative w-80 sm:w-96 shrink-0 aspect-[16/10] bg-surface-container rounded-lg overflow-hidden cursor-pointer shadow-lg hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Grand auditorium with graduation stage lights, friends hugging with flowers and graduation certificates in hand, emotional joy" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuClZWUrP9wzsFOAPFLRVcfamkw76qh-3V-DhMo5nqt8IYuVGmyOuBihguI3IoxeE1Bhjqy92yj2sTcHxr-I2pbx72OK7BJuPLYtGPI2uUv5n00uwkRi2KnBhUkkl96l5xwAg20-8UtEXqWQCjQh24WJ0ye4MRl3F46BptVk-lpICPDa9UgABS1BvIg1qwuyVQY9FjFKjUQzwtUx35rl6bIqx1PWE3otwtvSOghcqGdY')"></div>
+<div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/80 text-on-surface text-[11px] font-mono backdrop-blur-md">S04 • EP 08</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded bg-primary-container text-on-primary-container text-[11px] font-bold">2023</div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/85 to-transparent translate-y-[52%] group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-5">
+<span class="text-[11px] font-mono text-primary font-bold">JULY 22, 2023 • GRAND HALL</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">Graduation Day: We Made It</h3>
+<p class="text-[12px] text-on-surface-variant line-clamp-2 mt-1">
+              Through sleepless semesters and thesis breakdowns, all sixteen turned the tassel side-by-side.
+            </p>
+<div class="flex items-center justify-between pt-3 mt-2 border-t border-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<span class="text-[11px] text-on-surface/80 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> University Quad, ID</span>
+<button class="px-2.5 py-1 bg-primary-container text-on-primary-container rounded text-[11px] font-bold hover:bg-on-surface hover:text-surface-container-lowest transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">play_circle</span> Watch Tape
+              </button>
+</div>
+</div>
+</div>
+<!-- Episode 5 -->
+<div class="group relative w-80 sm:w-96 shrink-0 aspect-[16/10] bg-surface-container rounded-lg overflow-hidden cursor-pointer shadow-lg hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Dramatic tropical beach sunset with turquoise waves washing over sandy shore, friends in silhouette raising glasses in celebration" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCQ6I6WUdLhnqnVt4KDc1HmRGPlYGYcCsmViUVVE9J4h3SgyXJ1o0VV8zQv3fNa27KibTRLlTtHKUrKMKivRSny40mP-x1fzxvamu2SuRs4--2NvuslIwzjJYbbpCVDh5MyIKY1PYVqA7XSg8jN4QE9FqEvQfg3pz5CoMrP_rEsWjEZDyj-pE1tWxPuxWdofjPo0_a_kNJnoc0eG7zRAkUTBXzmOnWO2mz50LoX_S-2')"></div>
+<div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/80 text-on-surface text-[11px] font-mono backdrop-blur-md">S04 • EP 10</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded bg-primary-container text-on-primary-container text-[11px] font-bold">2023</div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/85 to-transparent translate-y-[52%] group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-5">
+<span class="text-[11px] font-mono text-primary font-bold">AUGUST 14, 2023 • ULUWATU CLIFFS</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">The Great Bali Villa Takeover</h3>
+<p class="text-[12px] text-on-surface-variant line-clamp-2 mt-1">
+              Private cliffside villa, endless pool diving competitions, and acoustic jam sessions until dawn.
+            </p>
+<div class="flex items-center justify-between pt-3 mt-2 border-t border-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<span class="text-[11px] text-on-surface/80 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Bali, ID</span>
+<button class="px-2.5 py-1 bg-primary-container text-on-primary-container rounded text-[11px] font-bold hover:bg-on-surface hover:text-surface-container-lowest transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">play_circle</span> Watch Tape
+              </button>
+</div>
+</div>
+</div>
+<!-- Episode 6 -->
+<div class="group relative w-80 sm:w-96 shrink-0 aspect-[16/10] bg-surface-container rounded-lg overflow-hidden cursor-pointer shadow-lg hover:shadow-[0_12px_28px_rgba(229,9,20,0.3)] transition-all duration-300">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Surprise birthday party with candles on a cake glowing warmly in a darkened apartment room, friend crying tears of joyful surprise" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDxhln0hBPmr55kqg_8XPVwloxg1FilIrtjAiQ0_3_BSK8R9Gc1tzyyxdjBjHBK2qvZOgC6CwqxZVqW-CQIduE0ViGd4a97_aM05nts2Q5api5aiVJlmJV6IACEmFR1aqSrapQqiI9PXsKNLsZkgWzqjdxH6wZSIRLh4N0QnTbFsmYiEmS0RZfa_u-7TADuB_F9ohvtTxBnd4qXam79ah0aU-UeDxqZIinIPJWplX6d')"></div>
+<div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-surface-container-lowest/80 text-on-surface text-[11px] font-mono backdrop-blur-md">S05 • EP 03</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded bg-primary-container text-on-primary-container text-[11px] font-bold">2024</div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/85 to-transparent translate-y-[52%] group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-5">
+<span class="text-[11px] font-mono text-primary font-bold">MARCH 09, 2024 • THE SAFE HOUSE</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold">The Midnight Heist: Sarah's 24th</h3>
+<p class="text-[12px] text-on-surface-variant line-clamp-2 mt-1">
+              Two weeks of decoy group chats to pull off the ultimate fake power outage surprise birthday prank.
+            </p>
+<div class="flex items-center justify-between pt-3 mt-2 border-t border-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<span class="text-[11px] text-on-surface/80 flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span> Jakarta, ID</span>
+<button class="px-2.5 py-1 bg-primary-container text-on-primary-container rounded text-[11px] font-bold hover:bg-on-surface hover:text-surface-container-lowest transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">play_circle</span> Watch Tape
+              </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. TOP 10 INSIDE JOKES (Netflix Stylized Giant Number Slider) -->
+<section class="relative w-full py-space-2xl px-gutter md:px-margin-md lg:px-margin-lg flex flex-col gap-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary-container text-[24px]">workspace_premium</span>
+<h2 class="font-headline-xl text-headline-xl text-on-surface uppercase tracking-tight">
+          Top 10 Inside Jokes of 25
+        </h2>
+</div>
+<!-- Top 10 Track -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md">
+<!-- Joke #1 -->
+<div class="relative bg-surface-container rounded-lg p-4 flex items-center overflow-hidden group hover:bg-surface-container-high transition-colors">
+<span class="font-display-hero text-8xl text-surface-variant/40 group-hover:text-primary-container transition-colors font-extrabold select-none leading-none -ml-2">1</span>
+<div class="flex flex-col z-10 pl-2">
+<span class="text-[11px] font-bold text-primary-container uppercase tracking-wider">The Legendary Quote</span>
+<h4 class="font-headline-md text-[16px] text-on-surface font-bold">"Just 5 More Minutes"</h4>
+<p class="text-[12px] text-on-surface-variant">Cost us 3 missed toll exits and 2 cold pizzas.</p>
+</div>
+</div>
+<!-- Joke #2 -->
+<div class="relative bg-surface-container rounded-lg p-4 flex items-center overflow-hidden group hover:bg-surface-container-high transition-colors">
+<span class="font-display-hero text-8xl text-surface-variant/40 group-hover:text-primary-container transition-colors font-extrabold select-none leading-none -ml-2">2</span>
+<div class="flex flex-col z-10 pl-2">
+<span class="text-[11px] font-bold text-primary-container uppercase tracking-wider">Spontaneous Fiasco</span>
+<h4 class="font-headline-md text-[16px] text-on-surface font-bold">Danu's Excel Spreadsheet</h4>
+<p class="text-[12px] text-on-surface-variant">Down to $0.03 cents for shared bottled water.</p>
+</div>
+</div>
+<!-- Joke #3 -->
+<div class="relative bg-surface-container rounded-lg p-4 flex items-center overflow-hidden group hover:bg-surface-container-high transition-colors">
+<span class="font-display-hero text-8xl text-surface-variant/40 group-hover:text-primary-container transition-colors font-extrabold select-none leading-none -ml-2">3</span>
+<div class="flex flex-col z-10 pl-2">
+<span class="text-[11px] font-bold text-primary-container uppercase tracking-wider">Vocal Hazard</span>
+<h4 class="font-headline-md text-[16px] text-on-surface font-bold">Dimas Aux Monopoly</h4>
+<p class="text-[12px] text-on-surface-variant">Playing eurodance remixes at 6 in the morning.</p>
+</div>
+</div>
+<!-- Joke #4 -->
+<div class="relative bg-surface-container rounded-lg p-4 flex items-center overflow-hidden group hover:bg-surface-container-high transition-colors">
+<span class="font-display-hero text-8xl text-surface-variant/40 group-hover:text-primary-container transition-colors font-extrabold select-none leading-none -ml-2">4</span>
+<div class="flex flex-col z-10 pl-2">
+<span class="text-[11px] font-bold text-primary-container uppercase tracking-wider">Camping Debacle</span>
+<h4 class="font-headline-md text-[16px] text-on-surface font-bold">The Tent Flysheet Drama</h4>
+<p class="text-[12px] text-on-surface-variant">16 people trying to figure out 4 metal pegs.</p>
+</div>
+</div>
+<!-- Joke #5 -->
+<div class="relative bg-surface-container rounded-lg p-4 flex items-center overflow-hidden group hover:bg-surface-container-high transition-colors">
+<span class="font-display-hero text-8xl text-surface-variant/40 group-hover:text-primary-container transition-colors font-extrabold select-none leading-none -ml-2">5</span>
+<div class="flex flex-col z-10 pl-2">
+<span class="text-[11px] font-bold text-primary-container uppercase tracking-wider">Culinary Mystery</span>
+<h4 class="font-headline-md text-[16px] text-on-surface font-bold">Kevin's Secret Marinade</h4>
+<p class="text-[12px] text-on-surface-variant">Rumored to be 80% sweetened condensed milk.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. EDITORIAL MANIFESTO BANNER (Word-by-word reveal / Cinematic Quote) -->
+<section class="relative w-full py-space-2xl px-gutter md:px-margin-md lg:px-margin-lg bg-surface-container-low text-center overflow-hidden">
+<div class="max-w-4xl mx-auto flex flex-col items-center gap-space-md">
+<span class="font-label-badge text-label-badge uppercase tracking-[0.25em] text-primary-container">
+          The 25 Creed • Unbreakable Pact
+        </span>
+<blockquote class="font-headline-xl text-headline-xl uppercase text-on-surface leading-tight tracking-tight">
+          “True friendship isn’t about being inseparable. It is being separated and knowing nothing will ever change.”
+        </blockquote>
+<div class="flex items-center gap-space-sm font-mono text-[13px] text-on-surface-variant">
+<span>Season 1 to Eternity</span>
+<span>•</span>
+<span class="text-primary font-bold">16 Members Strong</span>
+<span>•</span>
+<span>Always In Frame</span>
+</div>
+<!-- Easter Egg: "Who's Watching?" Netflix Modal Trigger -->
+<div class="pt-space-md">
+<button class="px-6 py-2.5 rounded bg-surface-container-high hover:bg-primary-container hover:text-on-primary-container text-on-surface font-label-action text-label-action transition-all duration-200 flex items-center gap-space-xs shadow-md" id="whosWatchingBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">account_circle</span>
+<span>Switch Squad Profile ("Who’s Watching?")</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+<!-- INTERACTIVE MODAL: "Who's Watching" Squad Selector Easter Egg -->
+<div class="fixed inset-0 z-50 bg-background/95 backdrop-blur-xl flex flex-col items-center justify-center p-space-md opacity-0 pointer-events-none transition-all duration-300" id="profileModal">
+<div class="flex flex-col items-center gap-space-lg max-w-2xl w-full text-center">
+<h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tight uppercase">Who is Watching 25 Today?</h2>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-md w-full">
+<!-- Profile 1 -->
+<button class="profile-choice group flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-surface-container transition-all">
+<div class="w-20 h-20 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-2xl shadow-lg group-hover:ring-4 group-hover:ring-on-surface transition-all">AL</div>
+<span class="text-on-surface-variant group-hover:text-on-surface font-label-action text-label-action">Alex</span>
+</button>
+<!-- Profile 2 -->
+<button class="profile-choice group flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-surface-container transition-all">
+<div class="w-20 h-20 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold text-2xl shadow-lg group-hover:ring-4 group-hover:ring-on-surface transition-all">SR</div>
+<span class="text-on-surface-variant group-hover:text-on-surface font-label-action text-label-action">Sarah</span>
+</button>
+<!-- Profile 3 -->
+<button class="profile-choice group flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-surface-container transition-all">
+<div class="w-20 h-20 rounded-lg bg-surface-container-high flex items-center justify-center text-primary font-bold text-2xl shadow-lg group-hover:ring-4 group-hover:ring-on-surface transition-all">DM</div>
+<span class="text-on-surface-variant group-hover:text-on-surface font-label-action text-label-action">Dimas</span>
+</button>
+<!-- Profile 4: Add New Member -->
+<button class="profile-choice group flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-surface-container transition-all">
+<div class="w-20 h-20 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant group-hover:text-on-surface border-2 border-dashed border-outline-variant transition-all">
+<span class="material-symbols-outlined text-[32px]">group_add</span>
+</div>
+<span class="text-on-surface-variant group-hover:text-on-surface font-label-action text-label-action">The 16 Collective</span>
+</button>
+</div>
+<button class="px-6 py-2 bg-surface-container-high hover:bg-surface-container text-on-surface rounded font-label-action text-label-action transition-colors" id="closeModalBtn" type="button">
+        Done Watching
+      </button>
+</div>
+</div>
+<!-- INTERACTIVE TOAST NOTIFICATION -->
+<div class="fixed bottom-6 right-6 z-50 bg-surface-container-high/90 backdrop-blur-md text-on-surface px-4 py-3 rounded-lg shadow-2xl flex items-center gap-space-xs translate-y-24 opacity-0 transition-all duration-300" id="toastNotification">
+<span class="material-symbols-outlined text-primary-container text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md" id="toastMsg">Added to Squad Favorites!</span>
+</div>
+</div>
+<script>
+  (function() {
+    // 1. Toast Notification Helper
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMsg');
+      if (toast && msg) {
+        msg.textContent = message;
+        toast.classList.remove('translate-y-24', 'opacity-0');
+        setTimeout(() => {
+          toast.classList.add('translate-y-24', 'opacity-0');
+        }, 3200);
+      }
+    }
+
+    // 2. Play Story & Audio Toggle Interactions
+    const playBtn = document.getElementById('heroPlayBtn');
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        showToast('▶ Playing 25 Circle Episode 1: "The Campus Commons"');
+      });
+    }
+
+    const infoBtn = document.getElementById('heroInfoBtn');
+    if (infoBtn) {
+      infoBtn.addEventListener('click', () => {
+        const squadSec = document.getElementById('squad-cast');
+        if (squadSec) squadSec.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    const favBtn = document.getElementById('addToListBtn');
+    const favIcon = document.getElementById('favIcon');
+    let isFav = false;
+    if (favBtn && favIcon) {
+      favBtn.addEventListener('click', () => {
+        isFav = !isFav;
+        favIcon.textContent = isFav ? 'done' : 'add';
+        favIcon.style.color = isFav ? '#46D369' : '';
+        showToast(isFav ? 'Added "The Unbreakable 16" to My List' : 'Removed from My List');
+      });
+    }
+
+    const audioToggle = document.getElementById('heroAudioToggle');
+    const audioIcon = document.getElementById('audioIcon');
+    let isMuted = false;
+    if (audioToggle && audioIcon) {
+      audioToggle.addEventListener('click', () => {
+        isMuted = !isMuted;
+        audioIcon.textContent = isMuted ? 'volume_off' : 'volume_up';
+        showToast(isMuted ? 'Audio track muted' : 'Atmospheric score playing (Dolby 5.1)');
+      });
+    }
+
+    // 3. Staggered Scroll Reveal for 16 Cast Cards
+    const cards = document.querySelectorAll('.cast-card');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              entry.target.classList.remove('opacity-0', 'translate-y-6');
+              entry.target.classList.add('opacity-100', 'translate-y-0');
+            }, (idx % 4) * 90);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      cards.forEach(card => observer.observe(card));
+    } else {
+      cards.forEach(card => card.classList.remove('opacity-0', 'translate-y-6'));
+    }
+
+    // 4. Cast Category Filters
+    const filterPills = document.querySelectorAll('.filter-pill');
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => {
+          p.classList.remove('bg-primary-container', 'text-on-primary-container');
+          p.classList.add('text-on-surface-variant');
+        });
+        pill.classList.add('bg-primary-container', 'text-on-primary-container');
+        pill.classList.remove('text-on-surface-variant');
+
+        const filter = pill.getAttribute('data-filter');
+        cards.forEach(card => {
+          const category = card.getAttribute('data-category') || '';
+          if (filter === 'all' || category.includes(filter)) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // 5. Horizontal Gallery Track Controls
+    const galleryTrack = document.getElementById('galleryTrack');
+    const prevBtn = document.getElementById('galleryPrev');
+    const nextBtn = document.getElementById('galleryNext');
+
+    if (galleryTrack && prevBtn && nextBtn) {
+      prevBtn.addEventListener('click', () => {
+        galleryTrack.scrollBy({ left: -380, behavior: 'smooth' });
+      });
+      nextBtn.addEventListener('click', () => {
+        galleryTrack.scrollBy({ left: 380, behavior: 'smooth' });
+      });
+    }
+
+    // 6. "Who's Watching" Modal Easter Egg
+    const whosWatchingBtn = document.getElementById('whosWatchingBtn');
+    const profileModal = document.getElementById('profileModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const profileChoices = document.querySelectorAll('.profile-choice');
+
+    if (whosWatchingBtn && profileModal) {
+      whosWatchingBtn.addEventListener('click', () => {
+        profileModal.classList.remove('opacity-0', 'pointer-events-none');
+      });
+    }
+
+    if (closeModalBtn && profileModal) {
+      closeModalBtn.addEventListener('click', () => {
+        profileModal.classList.add('opacity-0', 'pointer-events-none');
+      });
+    }
+
+    profileChoices.forEach(choice => {
+      choice.addEventListener('click', () => {
+        const name = choice.querySelector('span')?.textContent || 'Friend';
+        profileModal.classList.add('opacity-0', 'pointer-events-none');
+        showToast('Switched viewing profile to ' + name);
+      });
+    });
+  })();
+</script></main><footer class="w-full bg-surface-container-lowest text-on-surface-variant py-space-2xl mt-space-2xl relative"><div class="w-full px-gutter md:px-margin-md lg:px-margin-lg max-w-7xl mx-auto flex flex-col items-center text-center gap-space-lg"><div class="flex flex-col items-center gap-2"><div class="w-12 h-12 rounded-full bg-primary-container/15 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined text-[28px]">photo_camera</span></div><h3 class="font-headline-md text-headline-md text-on-surface font-bold uppercase tracking-wide">Connect with the Squad</h3><p class="text-on-surface-variant text-body-md max-w-md">Follow the latest archives, behind-the-scenes chaos, and official squad drops on Instagram.</p></div><a href="https://instagram.com/pekspekzz" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-space-xs px-6 py-3 rounded-full bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container transition-all duration-300 shadow-xl hover:shadow-[0_8px_24px_rgba(229,9,20,0.4)] hover:scale-105"><span class="material-symbols-outlined text-[20px] text-primary group-hover:text-on-primary-container transition-colors">photo_camera</span><span class="font-headline-md text-[16px] font-bold tracking-tight">@pekspekzz</span><span class="material-symbols-outlined text-[18px] opacity-75 group-hover:translate-x-1 transition-transform">arrow_forward</span></a><div class="flex items-center gap-space-sm font-mono text-[12px] text-on-surface-variant/70 pt-space-xs"><span>The Unbreakable 16</span><span>•</span><span>Official Archives</span><span>•</span><span>Unlimited Seasons</span></div><div class="w-full max-w-xl h-px bg-surface-container-high my-space-xs"></div><div class="text-body-sm text-[12px] text-on-surface-variant/60 font-mono">© 2025 25 Entertainment • All 16 Members Strong • Built for the Squad</div></div></footer>
+
+</body></html>

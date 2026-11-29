@@ -1,0 +1,203 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'cindy.hillary@ui.ac.id' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidMemberId(id) {
+      return id in [
+        'cindy', 'lim', 'fila', 'beauty', 'nai', 'adrian',
+        'adel', 'rena', 'marvel', 'eze',
+        'keyra', 'sheryl', 'mel',
+        'nia', 'daniel', 'shine'
+      ];
+    }
+
+    function isValidCastMemberOverride(data, memberId) {
+      return data.keys().hasAll([
+          'memberId', 'role', 'bio', 'imageUrl', 'handle',
+          'instagramUrl', 'linkedinUrl', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'memberId', 'role', 'bio', 'imageUrl', 'handle',
+          'instagramUrl', 'linkedinUrl', 'updatedAt', 'updatedBy'
+        ])
+        && data.memberId is string
+        && data.memberId == memberId
+        && isValidMemberId(memberId)
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 60
+        && data.bio is string && data.bio.size() >= 1 && data.bio.size() <= 280
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 550000
+        && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40
+        && data.instagramUrl is string && data.instagramUrl.size() >= 1 && data.instagramUrl.size() <= 240
+        && data.linkedinUrl is string && data.linkedinUrl.size() <= 240
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidCustomPolaroid(data) {
+      return data.keys().hasAll([
+          'title', 'date', 'caption', 'location', 'imageUrl',
+          'story', 'taggedIds', 'createdAt', 'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'title', 'date', 'caption', 'location', 'imageUrl',
+          'story', 'taggedIds', 'createdAt', 'createdBy'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.date is string && data.date.size() >= 1 && data.date.size() <= 32
+        && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 160
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 80
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 550000
+        && data.story is string && data.story.size() >= 1 && data.story.size() <= 600
+        && data.taggedIds is list && data.taggedIds.size() <= 16
+        && (data.taggedIds.size() == 0 || data.taggedIds[0] is string)
+        && data.createdAt is timestamp
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidCustomEpisode(data) {
+      return data.keys().hasAll([
+          'code', 'year', 'dateLocation', 'title', 'synopsis',
+          'location', 'duration', 'imageUrl', 'directorNote',
+          'castNames', 'createdAt', 'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'code', 'year', 'dateLocation', 'title', 'synopsis',
+          'location', 'duration', 'imageUrl', 'directorNote',
+          'castNames', 'createdAt', 'createdBy'
+        ])
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.year is string && data.year.size() >= 4 && data.year.size() <= 16
+        && data.dateLocation is string && data.dateLocation.size() >= 1 && data.dateLocation.size() <= 100
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.synopsis is string && data.synopsis.size() >= 1 && data.synopsis.size() <= 240
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 80
+        && data.duration is string && data.duration.size() >= 1 && data.duration.size() <= 16
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 550000
+        && data.directorNote is string && data.directorNote.size() >= 1 && data.directorNote.size() <= 600
+        && data.castNames is list && data.castNames.size() <= 16
+        && (data.castNames.size() == 0 || data.castNames[0] is string)
+        && data.createdAt is timestamp
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidGuestbookMessage(data, entryId) {
+      return data.keys().hasAll(['author', 'text', 'dateKey', 'visitorId', 'createdAt'])
+        && data.keys().hasOnly(['author', 'text', 'dateKey', 'visitorId', 'createdAt'])
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 28
+        && data.text is string && data.text.size() >= 2 && data.text.size() <= 140
+        && data.dateKey is string && data.dateKey.size() == 10
+        && data.dateKey.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && data.visitorId is string && data.visitorId.size() >= 6 && data.visitorId.size() <= 64
+        && data.visitorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && entryId == (data.dateKey + '_' + data.visitorId)
+        && data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['grantedAt'])
+        && data.keys().hasOnly(['grantedAt'])
+        && data.grantedAt is timestamp
+        && data.grantedAt == request.time;
+    }
+
+    match /cast_members/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(memberId) && isValidCastMemberOverride(incoming(), memberId);
+      allow update: if isAdmin()
+        && isValidId(memberId)
+        && isValidCastMemberOverride(incoming(), memberId)
+        && incoming().memberId == existing().memberId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'role', 'bio', 'imageUrl', 'handle', 'instagramUrl', 'linkedinUrl', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    match /custom_polaroids/{polaroidId} {
+      allow get: if isValidId(polaroidId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(polaroidId)
+        && isValidCustomPolaroid(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(polaroidId)
+        && isValidCustomPolaroid(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'date', 'caption', 'location', 'imageUrl', 'story', 'taggedIds'
+        ]);
+      allow delete: if isAdmin() && isValidId(polaroidId);
+    }
+
+    match /custom_episodes/{episodeId} {
+      allow get: if isValidId(episodeId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(episodeId)
+        && isValidCustomEpisode(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(episodeId)
+        && isValidCustomEpisode(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'year', 'dateLocation', 'title', 'synopsis', 'location', 'duration', 'imageUrl', 'directorNote', 'castNames'
+        ]);
+      allow delete: if isAdmin() && isValidId(episodeId);
+    }
+
+    match /guestbook_messages/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if true;
+      allow create: if isValidId(entryId) && isValidGuestbookMessage(incoming(), entryId);
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(entryId);
+    }
+
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminRecord(incoming());
+      allow update: if isAdmin() && isValidId(uid) && isValidAdminRecord(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['grantedAt']);
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}

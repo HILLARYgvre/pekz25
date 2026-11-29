@@ -1,0 +1,6 @@
+{
+  "name": "pepsis 25 — The Five-Year Chronicles",
+  "description": "A cinematic streaming archive celebrating the Unbreakable 16 friend group across five years of roadtrips, late-night diners, and milestones (2020–2025).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,292 @@
+{
+  "entities": {
+    "CastMemberOverride": {
+      "title": "CastMemberOverride",
+      "description": "Admin-editable profile fields for each of the 16 locked Peksis 25 members.",
+      "type": "object",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-z]+$",
+          "description": "Locked member identifier."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Member role or division."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "description": "Short bio shown on member card and modal."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 550000,
+          "description": "Profile portrait URL or compressed JPEG data URL."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Instagram handle starting with @."
+        },
+        "instagramUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Direct Instagram profile link."
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional direct LinkedIn profile link."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who updated the profile."
+        }
+      },
+      "required": [
+        "memberId",
+        "role",
+        "bio",
+        "imageUrl",
+        "handle",
+        "instagramUrl",
+        "linkedinUrl",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "CustomPolaroid": {
+      "title": "CustomPolaroid",
+      "description": "Memory photo card added by admin to the Polaroid Marquee.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 550000
+        },
+        "story": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "taggedIds": {
+          "type": "array",
+          "description": "Up to 16 tagged member IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "title",
+        "date",
+        "caption",
+        "location",
+        "imageUrl",
+        "story",
+        "taggedIds",
+        "createdAt",
+        "createdBy"
+      ]
+    },
+    "CustomEpisode": {
+      "title": "CustomEpisode",
+      "description": "Memory episode added by admin to the Timeline Horizontal Gallery.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "year": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "dateLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "synopsis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 550000
+        },
+        "directorNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "castNames": {
+          "type": "array",
+          "description": "Up to 16 featured member names."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "code",
+        "year",
+        "dateLocation",
+        "title",
+        "synopsis",
+        "location",
+        "duration",
+        "imageUrl",
+        "directorNote",
+        "castNames",
+        "createdAt",
+        "createdBy"
+      ]
+    },
+    "GuestbookMessage": {
+      "title": "GuestbookMessage",
+      "description": "Visitor floating note on Dinding Pesan, enforced to max 1 post per visitor per calendar day.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 28
+        },
+        "text": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+        },
+        "visitorId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "author",
+        "text",
+        "dateKey",
+        "visitorId",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Admin authorization marker keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "grantedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/cast_members/{memberId}": {
+      "schema": { "$ref": "#/entities/CastMemberOverride" },
+      "description": "Publicly readable, admin-writable overrides for the 16 cast members."
+    },
+    "/custom_polaroids/{polaroidId}": {
+      "schema": { "$ref": "#/entities/CustomPolaroid" },
+      "description": "Publicly readable, admin-writable polaroid memories."
+    },
+    "/custom_episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/CustomEpisode" },
+      "description": "Publicly readable, admin-writable timeline gallery episodes."
+    },
+    "/guestbook_messages/{entryId}": {
+      "schema": { "$ref": "#/entities/GuestbookMessage" },
+      "description": "Publicly readable floating visitor notes with deterministic {dateKey}_{visitorId} ID enforcing max 1 note per visitor per day."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin UID allowlist."
+    }
+  }
+}
