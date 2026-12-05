@@ -3,7 +3,6 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence } from 'motion/react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -17,13 +16,9 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import {
-  auth,
   db,
   handleFirestoreError,
-  isAdminUser,
   OperationType,
-  signInAdminWithGoogle,
-  signOutAdmin,
 } from './firebase';
 import {
   CAST_MEMBERS,
@@ -116,10 +111,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [myListOpen, setMyListOpen] = useState(false);
 
-  // Firebase Google Auth state for Admin Studio writes
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [isSavingCloud, setIsSavingCloud] = useState(false);
-  const isGoogleAdmin = isAdminUser(firebaseUser);
 
   // Admin Gate & Studio state
   const [adminModalOpen, setAdminModalOpen] = useState(false);
@@ -230,14 +222,6 @@ export default function App() {
       lenis.start();
     }
   }, [anyModalOpen]);
-
-  // Listen to Firebase Auth state
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => {
-      setFirebaseUser(user);
-    });
-    return () => unsub();
-  }, []);
 
   // Real-time Firestore listener: Cast Member profile overrides
   useEffect(() => {
@@ -423,31 +407,6 @@ export default function App() {
     }
   }, [savedItemIds]);
 
-  const handleGoogleSignIn = async () => {
-    try {
-      const user = await signInAdminWithGoogle();
-      if (isAdminUser(user)) {
-        showToast(`Terhubung sebagai Admin (${user.email})`);
-      } else {
-        showToast(`Akun ${user.email || ''} bukan akun Admin utama.`);
-      }
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : '';
-      if (!msg.includes('popup-closed-by-user')) {
-        showToast('Gagal login Google. Coba ulangi.');
-      }
-    }
-  };
-
-  const handleGoogleSignOut = async () => {
-    try {
-      await signOutAdmin();
-      showToast('Keluar dari akun Google.');
-    } catch {
-      showToast('Gagal keluar akun Google.');
-    }
-  };
-
   const handleSubmitGuestMessage = async (author: string, text: string): Promise<boolean> => {
     const todayKey = getTodayWitaKey();
     if (!canPostToday) {
@@ -568,13 +527,13 @@ export default function App() {
     taggedIds: string[];
     target: 'polaroid' | 'gallery' | 'both';
   }): Promise<boolean> => {
-    if (!isGoogleAdmin || !auth.currentUser) {
-      showToast('Masuk dengan Google Admin dulu agar momen tersimpan ke Firebase.');
+    if (!isAdminUnlocked) {
+      showToast('Masukkan sandi admin dulu untuk menyimpan momen.');
       return false;
     }
 
     const timestamp = Date.now();
-    const uid = auth.currentUser.uid;
+    const uid = 'admin';
     const cleanTitle = clampString(payload.title, 80) || 'Momen Baru';
     const cleanDate = clampString(payload.date.toUpperCase(), 32) || 'NOV 2026';
     const cleanLocation = clampString(payload.location, 80) || 'Manado, ID';
@@ -643,8 +602,8 @@ export default function App() {
   };
 
   const handleUpdateMember = async (updated: CastMember): Promise<boolean> => {
-    if (!isGoogleAdmin || !auth.currentUser) {
-      showToast('Masuk dengan Google Admin dulu agar perubahan tersimpan ke Firebase.');
+    if (!isAdminUnlocked) {
+      showToast('Masukkan sandi admin dulu untuk menyimpan perubahan.');
       return false;
     }
 
@@ -660,7 +619,7 @@ export default function App() {
         instagramUrl: clampString(updated.instagramUrl, 240) || 'https://instagram.com/',
         linkedinUrl: clampString(updated.linkedinUrl, 240),
         updatedAt: serverTimestamp(),
-        updatedBy: auth.currentUser.uid,
+        updatedBy: 'admin',
       });
       showToast(`Profil ${updated.name} berhasil disimpan ke cloud`);
       return true;
@@ -674,8 +633,8 @@ export default function App() {
   const handleResetMember = async (memberId: string): Promise<void> => {
     const original = CAST_MEMBERS.find((m) => m.id === memberId);
     if (!original) return;
-    if (!isGoogleAdmin || !auth.currentUser) {
-      showToast('Masuk dengan Google Admin dulu untuk mereset profil.');
+    if (!isAdminUnlocked) {
+      showToast('Masukkan sandi admin dulu untuk mereset profil.');
       return;
     }
 
@@ -692,8 +651,8 @@ export default function App() {
   };
 
   const handleDeleteCustomPolaroid = async (id: string): Promise<void> => {
-    if (!isGoogleAdmin || !auth.currentUser) {
-      showToast('Masuk dengan Google Admin dulu untuk menghapus polaroid.');
+    if (!isAdminUnlocked) {
+      showToast('Masukkan sandi admin dulu untuk menghapus polaroid.');
       return;
     }
     const path = `custom_polaroids/${id}`;
@@ -709,8 +668,8 @@ export default function App() {
   };
 
   const handleDeleteCustomEpisode = async (id: string): Promise<void> => {
-    if (!isGoogleAdmin || !auth.currentUser) {
-      showToast('Masuk dengan Google Admin dulu untuk menghapus foto galeri.');
+    if (!isAdminUnlocked) {
+      showToast('Masukkan sandi admin dulu untuk menghapus foto galeri.');
       return;
     }
     const path = `custom_episodes/${id}`;
@@ -791,11 +750,7 @@ export default function App() {
             isUnlocked={isAdminUnlocked}
             initialTab={adminInitialTab}
             initialMemberId={adminInitialMemberId}
-            firebaseUser={firebaseUser}
-            isGoogleAdmin={isGoogleAdmin}
             isSavingCloud={isSavingCloud}
-            onGoogleSignIn={handleGoogleSignIn}
-            onGoogleSignOut={handleGoogleSignOut}
             onUnlockSuccess={() => {
               setIsAdminUnlocked(true);
               showToast('Selamat datang di Studio Peksis 25!');

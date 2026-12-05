@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         const parsed = JSON.parse(this.state.errorMessage);
         if (parsed?.error) {
           friendlyText = parsed.error.includes('Missing or insufficient permissions')
-            ? 'Akses database ditolak. Pastikan login Admin menggunakan akun Google yang sesuai atau refresh halaman.'
+            ? 'Akses database ditolak. Pastikan firestore.rules terbaru sudah terpasang atau muat ulang halaman.'
             : parsed.error;
         }
       } catch {

@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { User } from 'firebase/auth';
 import type { CastMember, Episode, PolaroidMemory } from '../data/squadData';
-import { ADMIN_EMAIL } from '../firebase';
 import { processUploadedImage } from '../utils/imageUpload';
 import { PersisLogo } from './PersisLogo';
 import { ResilientImage } from './ResilientImage';
@@ -12,11 +10,7 @@ interface AdminStudioModalProps {
   onUnlockSuccess: () => void;
   onLock: () => void;
   onClose: () => void;
-  firebaseUser: User | null;
-  isGoogleAdmin: boolean;
   isSavingCloud: boolean;
-  onGoogleSignIn: () => Promise<void>;
-  onGoogleSignOut: () => Promise<void>;
   members: CastMember[];
   onUpdateMember: (updated: CastMember) => Promise<boolean>;
   onResetMember: (memberId: string) => Promise<void>;
@@ -64,11 +58,7 @@ export function AdminStudioModal({
   onUnlockSuccess,
   onLock,
   onClose,
-  firebaseUser,
-  isGoogleAdmin,
   isSavingCloud,
-  onGoogleSignIn,
-  onGoogleSignOut,
   members,
   onUpdateMember,
   onResetMember,
@@ -367,56 +357,14 @@ export function AdminStudioModal({
             </div>
           </div>
 
-          {/* Firebase Google Admin Sync Banner */}
-          <div
-            className={`px-5 sm:px-7 py-2.5 border-b flex flex-wrap items-center justify-between gap-3 text-[12px] ${
-              isGoogleAdmin
-                ? 'bg-[#46D369]/10 border-[#46D369]/25 text-on-surface'
-                : 'bg-primary-container/12 border-primary-container/30 text-on-surface'
-            }`}
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className={`material-symbols-outlined text-[18px] shrink-0 ${
-                  isGoogleAdmin ? 'text-[#46D369]' : 'text-primary-container'
-                }`}
-              >
-                {isGoogleAdmin ? 'cloud_done' : 'cloud_off'}
-              </span>
-              {isGoogleAdmin ? (
-                <span className="truncate">
-                  Tersambung ke Firebase Cloud ({firebaseUser?.email}). Perubahan langsung tampil di semua perangkat.
-                </span>
-              ) : firebaseUser ? (
-                <span>
-                  Akun {firebaseUser.email} bukan Admin utama. Masuk dengan{' '}
-                  <strong className="font-mono">{ADMIN_EMAIL}</strong> agar bisa menyimpan ke database.
-                </span>
-              ) : (
-                <span>
-                  Masuk dengan Google Admin (<strong className="font-mono">{ADMIN_EMAIL}</strong>) agar profil &amp; foto baru tersimpan untuk semua pengunjung.
-                </span>
-              )}
-            </div>
-
-            {isGoogleAdmin ? (
-              <button
-                type="button"
-                onClick={onGoogleSignOut}
-                className="px-3 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface text-[11px] font-semibold cursor-pointer transition-colors shrink-0"
-              >
-                Keluar Google
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onGoogleSignIn}
-                className="px-3.5 py-1.5 rounded bg-primary-container hover:bg-tertiary-container text-on-primary-container text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
-              >
-                <span className="material-symbols-outlined text-[15px]">login</span>
-                {firebaseUser ? 'Ganti Akun Google' : 'Masuk Google Admin'}
-              </button>
-            )}
+          {/* Cloud Sync Status Banner */}
+          <div className="px-5 sm:px-7 py-2.5 border-b flex items-center gap-2 text-[12px] bg-[#46D369]/10 border-[#46D369]/25 text-on-surface">
+            <span className="material-symbols-outlined text-[18px] shrink-0 text-[#46D369]">
+              cloud_done
+            </span>
+            <span className="truncate">
+              Akses Admin aktif. Semua perubahan foto, profil, dan memories langsung tersimpan ke Firebase Cloud.
+            </span>
           </div>
 
           {/* Animated Tabs */}
@@ -622,14 +570,10 @@ export function AdminStudioModal({
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.98 }}
                       type="submit"
-                      disabled={isSavingCloud || !isGoogleAdmin}
+                      disabled={isSavingCloud}
                       className="mt-1 py-3 rounded-lg bg-primary-container hover:bg-tertiary-container disabled:opacity-50 text-on-primary-container font-headline-md text-[14px] font-bold uppercase tracking-wider shadow-lg transition-colors cursor-pointer disabled:cursor-not-allowed"
                     >
-                      {isSavingCloud
-                        ? 'Menyimpan ke Cloud...'
-                        : isGoogleAdmin
-                          ? 'Tambahkan ke Peksis 25'
-                          : 'Masuk Google Admin Dulu untuk Tambah'}
+                      {isSavingCloud ? 'Menyimpan ke Cloud...' : 'Tambahkan ke Peksis 25'}
                     </motion.button>
                   </form>
 
@@ -685,7 +629,7 @@ export function AdminStudioModal({
                               </div>
                               <button
                                 type="button"
-                                disabled={!isGoogleAdmin || isSavingCloud}
+                                disabled={isSavingCloud}
                                 onClick={() => onDeleteCustomEpisode(ep.id)}
                                 className="p-1 text-on-surface-variant hover:text-error disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                                 title="Hapus"
@@ -711,7 +655,7 @@ export function AdminStudioModal({
                               </div>
                               <button
                                 type="button"
-                                disabled={!isGoogleAdmin || isSavingCloud}
+                                disabled={isSavingCloud}
                                 onClick={() => onDeleteCustomPolaroid(pol.id)}
                                 className="p-1 text-on-surface-variant hover:text-error disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                                 title="Hapus"
@@ -915,18 +859,14 @@ export function AdminStudioModal({
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.97 }}
                           type="submit"
-                          disabled={isSavingCloud || !isGoogleAdmin}
+                          disabled={isSavingCloud}
                           className="flex-1 py-3 px-4 rounded-lg bg-primary-container hover:bg-tertiary-container disabled:opacity-50 text-on-primary-container font-headline-md text-[14px] font-bold uppercase tracking-wider shadow-lg transition-colors cursor-pointer disabled:cursor-not-allowed"
                         >
-                          {isSavingCloud
-                            ? 'Menyimpan...'
-                            : isGoogleAdmin
-                              ? `Simpan Profil ${activeMember.name}`
-                              : 'Masuk Google Admin Dulu'}
+                          {isSavingCloud ? 'Menyimpan...' : `Simpan Profil ${activeMember.name}`}
                         </motion.button>
                         <button
                           type="button"
-                          disabled={isSavingCloud || !isGoogleAdmin}
+                          disabled={isSavingCloud}
                           onClick={() => onResetMember(activeMember.id)}
                           className="py-3 px-4 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high disabled:opacity-40 text-on-surface-variant hover:text-on-surface text-[12px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed"
                         >
