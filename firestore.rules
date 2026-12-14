@@ -116,8 +116,9 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'title', 'date', 'caption', 'location', 'imageUrl',
-          'story', 'taggedIds', 'createdAt', 'createdBy'
+          'story', 'taggedIds', 'createdAt', 'createdBy', 'deleted'
         ])
+        && (!('deleted' in data) || data.deleted is bool)
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
         && data.date is string && data.date.size() >= 1 && data.date.size() <= 32
         && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 160
@@ -139,8 +140,9 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'code', 'year', 'dateLocation', 'title', 'synopsis',
           'location', 'duration', 'imageUrl', 'directorNote',
-          'castNames', 'createdAt', 'createdBy'
+          'castNames', 'createdAt', 'createdBy', 'deleted'
         ])
+        && (!('deleted' in data) || data.deleted is bool)
         && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
         && data.year is string && data.year.size() >= 4 && data.year.size() <= 16
         && data.dateLocation is string && data.dateLocation.size() >= 1 && data.dateLocation.size() <= 100
@@ -220,7 +222,7 @@ service cloud.firestore {
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'date', 'caption', 'location', 'imageUrl', 'story', 'taggedIds'
+          'title', 'date', 'caption', 'location', 'imageUrl', 'story', 'taggedIds', 'deleted'
         ]);
       allow delete: if isAdmin() && isValidId(polaroidId);
     }
@@ -238,7 +240,7 @@ service cloud.firestore {
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'code', 'year', 'dateLocation', 'title', 'synopsis', 'location', 'duration', 'imageUrl', 'directorNote', 'castNames'
+          'code', 'year', 'dateLocation', 'title', 'synopsis', 'location', 'duration', 'imageUrl', 'directorNote', 'castNames', 'deleted'
         ]);
       allow delete: if isAdmin() && isValidId(episodeId);
     }

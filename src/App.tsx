@@ -119,11 +119,24 @@ export default function App() {
 
   // Dynamic squad members synced from Firestore `cast_members` overrides
   const [members, setMembers] = useState<CastMember[]>(CAST_MEMBERS);
-  const [customPolaroids, setCustomPolaroids] = useState<PolaroidMemory[]>([]);
-  const [customEpisodes, setCustomEpisodes] = useState<Episode[]>([]);
+  const [customPolaroids, setCustomPolaroids] = useState<(PolaroidMemory & { deleted?: boolean })[]>([]);
+  const [customEpisodes, setCustomEpisodes] = useState<(Episode & { deleted?: boolean })[]>([]);
 
-  const allPolaroids = [...customPolaroids, ...POLAROID_MEMORIES];
-  const allEpisodes = [...EPISODES, ...customEpisodes];
+  const customPolaroidMap = new Map(customPolaroids.map((p) => [p.id, p]));
+  const allPolaroids: PolaroidMemory[] = [
+    ...customPolaroids.filter((p) => !p.deleted && !POLAROID_MEMORIES.some((b) => b.id === p.id)),
+    ...POLAROID_MEMORIES.map((b) => customPolaroidMap.get(b.id) ?? b).filter(
+      (p) => !(p as PolaroidMemory & { deleted?: boolean }).deleted
+    ),
+  ];
+
+  const customEpisodeMap = new Map(customEpisodes.map((e) => [e.id, e]));
+  const allEpisodes: Episode[] = [
+    ...EPISODES.map((b) => customEpisodeMap.get(b.id) ?? b).filter(
+      (e) => !(e as Episode & { deleted?: boolean }).deleted
+    ),
+    ...customEpisodes.filter((e) => !e.deleted && !EPISODES.some((b) => b.id === e.id)),
+  ];
 
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [selectedMember, setSelectedMember] = useState<CastMember | null>(null);
@@ -330,6 +343,7 @@ export default function App() {
             imageUrl: String(d.imageUrl || ''),
             story: String(d.story || ''),
             taggedIds: Array.isArray(d.taggedIds) ? d.taggedIds.map(String) : [],
+            deleted: d.deleted === true,
           };
         });
         setCustomPolaroids(items);
@@ -362,6 +376,7 @@ export default function App() {
             imageUrl: String(d.imageUrl || ''),
             directorNote: String(d.directorNote || ''),
             castNames: Array.isArray(d.castNames) ? d.castNames.map(String) : [],
+            deleted: d.deleted === true,
           };
         });
         setCustomEpisodes(items);
@@ -724,10 +739,32 @@ export default function App() {
   const handleDeleteCustomPolaroid = async (id: string): Promise<void> => {
     if (!adminProof) return;
     const path = `custom_polaroids/${id}`;
+    const isBuiltIn = POLAROID_MEMORIES.some((p) => p.id === id);
+    const existingInCloud = customPolaroids.find((p) => p.id === id);
+    const builtIn = POLAROID_MEMORIES.find((p) => p.id === id);
     setIsSavingCloud(true);
     try {
       const batch = createAdminBatch(adminProof);
-      batch.delete(doc(db, 'custom_polaroids', id));
+      if (isBuiltIn) {
+        if (existingInCloud) {
+          batch.update(doc(db, 'custom_polaroids', id), { deleted: true });
+        } else if (builtIn) {
+          batch.set(doc(db, 'custom_polaroids', id), {
+            title: clampString(builtIn.title, 80) || 'Momen',
+            date: clampString(builtIn.date.toUpperCase(), 32) || 'NOV 2026',
+            caption: clampString(builtIn.caption, 160) || 'Momen',
+            location: clampString(builtIn.location, 80) || 'Manado, ID',
+            imageUrl: builtIn.imageUrl,
+            story: clampString(builtIn.story, 600) || 'Momen',
+            taggedIds: builtIn.taggedIds.slice(0, 16),
+            deleted: true,
+            createdAt: serverTimestamp(),
+            createdBy: 'admin-studio',
+          });
+        }
+      } else {
+        batch.delete(doc(db, 'custom_polaroids', id));
+      }
       await batch.commit();
       showToast('Polaroid dihapus');
     } catch (error) {
@@ -741,10 +778,35 @@ export default function App() {
   const handleDeleteCustomEpisode = async (id: string): Promise<void> => {
     if (!adminProof) return;
     const path = `custom_episodes/${id}`;
+    const isBuiltIn = EPISODES.some((e) => e.id === id);
+    const existingInCloud = customEpisodes.find((e) => e.id === id);
+    const builtIn = EPISODES.find((e) => e.id === id);
     setIsSavingCloud(true);
     try {
       const batch = createAdminBatch(adminProof);
-      batch.delete(doc(db, 'custom_episodes', id));
+      if (isBuiltIn) {
+        if (existingInCloud) {
+          batch.update(doc(db, 'custom_episodes', id), { deleted: true });
+        } else if (builtIn) {
+          batch.set(doc(db, 'custom_episodes', id), {
+            code: clampString(builtIn.code, 32) || 'S06 • EP 01',
+            year: clampString(builtIn.year, 16) || '2026',
+            dateLocation: clampString(builtIn.dateLocation, 100) || 'NOV 2026 • MANADO, ID',
+            title: clampString(builtIn.title, 80) || 'Momen',
+            synopsis: clampString(builtIn.synopsis, 240) || 'Momen',
+            location: clampString(builtIn.location, 80) || 'Manado, ID',
+            duration: clampString(builtIn.duration, 16) || '18m',
+            imageUrl: builtIn.imageUrl,
+            directorNote: clampString(builtIn.directorNote, 600) || 'Momen',
+            castNames: builtIn.castNames.slice(0, 16),
+            deleted: true,
+            createdAt: serverTimestamp(),
+            createdBy: 'admin-studio',
+          });
+        }
+      } else {
+        batch.delete(doc(db, 'custom_episodes', id));
+      }
       await batch.commit();
       showToast('Foto galeri dihapus');
     } catch (error) {
@@ -783,10 +845,11 @@ export default function App() {
     const cleanTaggedIds = payload.taggedIds.slice(0, 16);
 
     const path = `custom_polaroids/${id}`;
+    const isInCloud = customPolaroids.some((p) => p.id === id);
     setIsSavingCloud(true);
     try {
       const batch = createAdminBatch(adminProof);
-      batch.update(doc(db, 'custom_polaroids', id), {
+      const docData = {
         title: cleanTitle,
         date: cleanDate,
         caption: cleanCaption,
@@ -794,7 +857,16 @@ export default function App() {
         imageUrl: cleanImageUrl,
         story: cleanStory,
         taggedIds: cleanTaggedIds,
-      });
+      };
+      if (isInCloud) {
+        batch.update(doc(db, 'custom_polaroids', id), docData);
+      } else {
+        batch.set(doc(db, 'custom_polaroids', id), {
+          ...docData,
+          createdAt: serverTimestamp(),
+          createdBy: 'admin-studio',
+        });
+      }
       await batch.commit();
       showToast(`Polaroid "${cleanTitle}" berhasil diperbarui!`);
       return true;
@@ -826,7 +898,8 @@ export default function App() {
       return false;
     }
 
-    const existingEp = customEpisodes.find((e) => e.id === id);
+    const existingEp = customEpisodes.find((e) => e.id === id) ?? EPISODES.find((e) => e.id === id);
+    const isInCloud = customEpisodes.some((e) => e.id === id);
     const cleanTitle = clampString(payload.title, 80) || 'Momen Baru';
     const cleanDate = clampString(payload.date.toUpperCase(), 32) || 'NOV 2026';
     const cleanLocation = clampString(payload.location, 80) || 'Manado, ID';
@@ -846,7 +919,7 @@ export default function App() {
     setIsSavingCloud(true);
     try {
       const batch = createAdminBatch(adminProof);
-      batch.update(doc(db, 'custom_episodes', id), {
+      const docData = {
         code: clampString(existingEp?.code || 'S06 • EP 01', 32),
         year: cleanYear,
         dateLocation: clampString(`${cleanDate} • ${cleanLocation.toUpperCase()}`, 100),
@@ -857,7 +930,16 @@ export default function App() {
         imageUrl: cleanImageUrl,
         directorNote: cleanStory,
         castNames: taggedNames.length > 0 ? taggedNames : ['Peksis 25 Squad'],
-      });
+      };
+      if (isInCloud) {
+        batch.update(doc(db, 'custom_episodes', id), docData);
+      } else {
+        batch.set(doc(db, 'custom_episodes', id), {
+          ...docData,
+          createdAt: serverTimestamp(),
+          createdBy: 'admin-studio',
+        });
+      }
       await batch.commit();
       showToast(`Memori Timeline "${cleanTitle}" berhasil diperbarui!`);
       return true;
@@ -943,8 +1025,8 @@ export default function App() {
             members={members}
             onUpdateMember={handleUpdateMember}
             onResetMember={handleResetMember}
-            customPolaroids={customPolaroids}
-            customEpisodes={customEpisodes}
+            customPolaroids={allPolaroids}
+            customEpisodes={allEpisodes}
             onAddMemory={handleAddMemory}
             onUpdateCustomPolaroid={handleUpdateCustomPolaroid}
             onUpdateCustomEpisode={handleUpdateCustomEpisode}
