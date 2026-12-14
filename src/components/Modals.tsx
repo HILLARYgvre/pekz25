@@ -33,7 +33,10 @@ function ModalBackdrop({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-50 bg-background/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      data-lenis-prevent=""
+      data-lenis-prevent-wheel=""
+      data-lenis-prevent-touch=""
+      className="fixed inset-0 z-50 bg-background/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -43,7 +46,7 @@ function ModalBackdrop({
         animate={{ scale: 1, y: 0, opacity: 1 }}
         exit={{ scale: 0.94, y: 16, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-        className={`relative w-full ${maxWidthClass} bg-surface-container rounded-xl shadow-2xl border border-surface-container-highest overflow-hidden my-auto`}
+        className={`relative w-full ${maxWidthClass} bg-surface-container rounded-xl shadow-2xl border border-surface-container-highest max-h-[90dvh] flex flex-col overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -54,7 +57,14 @@ function ModalBackdrop({
         >
           <span className="material-symbols-outlined text-[20px]">close</span>
         </button>
-        {children}
+        <div
+          data-lenis-prevent=""
+          data-lenis-prevent-wheel=""
+          data-lenis-prevent-touch=""
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain modal-scrollbar"
+        >
+          {children}
+        </div>
       </motion.div>
     </motion.div>
   );
@@ -506,7 +516,7 @@ export function SearchModal({
 
   return (
     <ModalBackdrop onClose={onClose} maxWidthClass="max-w-2xl">
-      <div className="p-5 sm:p-6 flex flex-col gap-4 max-h-[82vh] overflow-y-auto">
+      <div className="p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex items-center gap-3 pr-10 border-b border-surface-container-high pb-3">
           <span className="material-symbols-outlined text-primary-container text-[24px]">
             search
@@ -679,7 +689,7 @@ export function MyListModal({
 
   return (
     <ModalBackdrop onClose={onClose} maxWidthClass="max-w-2xl">
-      <div className="p-6 flex flex-col gap-4 max-h-[82vh] overflow-y-auto">
+      <div className="p-6 flex flex-col gap-4">
         <div className="pr-8">
           <span className="text-[11px] font-mono uppercase text-primary font-bold">
             Squad Watchlist

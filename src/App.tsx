@@ -13,13 +13,10 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   type Timestamp,
 } from 'firebase/firestore';
-import {
-  db,
-  handleFirestoreError,
-  OperationType,
-} from './firebase';
+import { db, handleFirestoreError, OperationType } from './firebase';
 import {
   CAST_MEMBERS,
   EPISODES,
@@ -111,13 +108,12 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [myListOpen, setMyListOpen] = useState(false);
 
-  const [isSavingCloud, setIsSavingCloud] = useState(false);
-
-  // Admin Gate & Studio state
+  // Admin Gate & Studio state (Password-only access)
   const [adminModalOpen, setAdminModalOpen] = useState(false);
-  const [adminInitialTab, setAdminInitialTab] = useState<'memory' | 'profile'>('memory');
+  const [adminInitialTab, setAdminInitialTab] = useState<'profile' | 'memory'>('profile');
   const [adminInitialMemberId, setAdminInitialMemberId] = useState<string | undefined>(undefined);
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
+  const [isSavingCloud, setIsSavingCloud] = useState(false);
 
   // Dynamic squad members synced from Firestore `cast_members` overrides
   const [members, setMembers] = useState<CastMember[]>(CAST_MEMBERS);
@@ -130,6 +126,16 @@ export default function App() {
   const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [selectedMember, setSelectedMember] = useState<CastMember | null>(null);
   const [selectedMemory, setSelectedMemory] = useState<PolaroidMemory | null>(null);
+
+  const activeSelectedEpisode = selectedEpisode
+    ? allEpisodes.find((e) => e.id === selectedEpisode.id) || null
+    : null;
+  const activeSelectedMember = selectedMember
+    ? members.find((m) => m.id === selectedMember.id) || null
+    : null;
+  const activeSelectedMemory = selectedMemory
+    ? allPolaroids.find((p) => p.id === selectedMemory.id) || null
+    : null;
 
   // Guestbook Floating Messages (1 user / 1 day / 1 message via Firestore)
   const [visitorId] = useState<string>(() => getOrCreateVisitorId());
@@ -209,9 +215,9 @@ export default function App() {
     searchOpen ||
     myListOpen ||
     adminModalOpen ||
-    !!selectedEpisode ||
-    !!selectedMember ||
-    !!selectedMemory;
+    !!activeSelectedEpisode ||
+    !!activeSelectedMember ||
+    !!activeSelectedMemory;
 
   useEffect(() => {
     const lenis = lenisRef.current;
@@ -223,7 +229,7 @@ export default function App() {
     }
   }, [anyModalOpen]);
 
-  // Real-time Firestore listener: Cast Member profile overrides
+  // Real-time Firestore listener: Cast Member profile overrides (Cindy's photo is permanently locked)
   useEffect(() => {
     const path = 'cast_members';
     const unsub = onSnapshot(
@@ -248,9 +254,9 @@ export default function App() {
             if (!ov) return base;
             return {
               ...base,
-              role: ov.role ?? base.role,
+              role: base.role,
               bio: ov.bio ?? base.bio,
-              imageUrl: ov.imageUrl ?? base.imageUrl,
+              imageUrl: base.id === 'cindy' ? base.imageUrl : (ov.imageUrl ?? base.imageUrl),
               handle: ov.handle ?? base.handle,
               instagramUrl: ov.instagramUrl ?? base.instagramUrl,
               linkedinUrl: ov.linkedinUrl ?? base.linkedinUrl,
@@ -427,7 +433,6 @@ export default function App() {
 
     setMessageSubmitting(true);
     try {
-      // Check if visitor already posted today before attempting create
       const existingSnap = await getDoc(docRef);
       if (existingSnap.exists()) {
         setCanPostToday(false);
@@ -527,13 +532,9 @@ export default function App() {
     taggedIds: string[];
     target: 'polaroid' | 'gallery' | 'both';
   }): Promise<boolean> => {
-    if (!isAdminUnlocked) {
-      showToast('Masukkan sandi admin dulu untuk menyimpan momen.');
-      return false;
-    }
+    if (!isAdminUnlocked) return false;
 
     const timestamp = Date.now();
-    const uid = 'admin';
     const cleanTitle = clampString(payload.title, 80) || 'Momen Baru';
     const cleanDate = clampString(payload.date.toUpperCase(), 32) || 'NOV 2026';
     const cleanLocation = clampString(payload.location, 80) || 'Manado, ID';
@@ -562,9 +563,10 @@ export default function App() {
             story: cleanStory,
             taggedIds: cleanTaggedIds,
             createdAt: serverTimestamp(),
-            createdBy: uid,
+            createdBy: 'admin-studio',
           });
         } catch (err) {
+          showToast('Gagal menambahkan Polaroid');
           handleFirestoreError(err, OperationType.CREATE, polPath);
         }
       }
@@ -572,12 +574,14 @@ export default function App() {
       if (payload.target === 'gallery' || payload.target === 'both') {
         const nextIndex = EPISODES.length + customEpisodes.length + 1;
         const yearMatch = cleanDate.match(/\d{4}/);
+        const rawYear = yearMatch ? yearMatch[0] : '2026';
+        const cleanYear = clampString(rawYear.length >= 4 ? rawYear : '2026', 16);
         const epId = `custom-ep-${timestamp}`;
         const epPath = `custom_episodes/${epId}`;
         try {
           await setDoc(doc(db, 'custom_episodes', epId), {
             code: clampString(`S06 • EP ${String(nextIndex).padStart(2, '0')}`, 32),
-            year: yearMatch ? yearMatch[0] : '2026',
+            year: cleanYear,
             dateLocation: clampString(`${cleanDate} • ${cleanLocation.toUpperCase()}`, 100),
             title: cleanTitle,
             synopsis: clampString(cleanCaption, 240),
@@ -587,14 +591,15 @@ export default function App() {
             directorNote: cleanStory,
             castNames: taggedNames.length > 0 ? taggedNames : ['Peksis 25 Squad'],
             createdAt: serverTimestamp(),
-            createdBy: uid,
+            createdBy: 'admin-studio',
           });
         } catch (err) {
+          showToast('Gagal menambahkan momen ke Timeline');
           handleFirestoreError(err, OperationType.CREATE, epPath);
         }
       }
 
-      showToast(`Momen "${cleanTitle}" tersimpan ke Firebase!`);
+      showToast(`Momen "${cleanTitle}" berhasil ditambahkan!`);
       return true;
     } finally {
       setIsSavingCloud(false);
@@ -602,28 +607,31 @@ export default function App() {
   };
 
   const handleUpdateMember = async (updated: CastMember): Promise<boolean> => {
-    if (!isAdminUnlocked) {
-      showToast('Masukkan sandi admin dulu untuk menyimpan perubahan.');
-      return false;
-    }
+    if (!isAdminUnlocked) return false;
+
+    const canonical = CAST_MEMBERS.find((m) => m.id === updated.id);
+    const lockedImageUrl =
+      updated.id === 'cindy' && canonical ? canonical.imageUrl : updated.imageUrl;
+    const lockedRole = canonical ? canonical.role : updated.role;
 
     const path = `cast_members/${updated.id}`;
     setIsSavingCloud(true);
     try {
       await setDoc(doc(db, 'cast_members', updated.id), {
         memberId: updated.id,
-        role: clampString(updated.role, 60) || 'Member',
+        role: clampString(lockedRole, 60) || 'Pekak',
         bio: clampString(updated.bio, 280) || 'PK & OSIS 2025.',
-        imageUrl: clampString(updated.imageUrl, 550000),
+        imageUrl: clampString(lockedImageUrl, 550000),
         handle: clampString(updated.handle, 40) || `@${updated.id}`,
         instagramUrl: clampString(updated.instagramUrl, 240) || 'https://instagram.com/',
         linkedinUrl: clampString(updated.linkedinUrl, 240),
         updatedAt: serverTimestamp(),
-        updatedBy: 'admin',
+        updatedBy: 'admin-studio',
       });
-      showToast(`Profil ${updated.name} berhasil disimpan ke cloud`);
+      showToast(`Profil ${updated.name} berhasil disimpan!`);
       return true;
     } catch (error) {
+      showToast(`Gagal menyimpan profil ${updated.name}`);
       handleFirestoreError(error, OperationType.WRITE, path);
     } finally {
       setIsSavingCloud(false);
@@ -631,12 +639,9 @@ export default function App() {
   };
 
   const handleResetMember = async (memberId: string): Promise<void> => {
+    if (!isAdminUnlocked) return;
     const original = CAST_MEMBERS.find((m) => m.id === memberId);
     if (!original) return;
-    if (!isAdminUnlocked) {
-      showToast('Masukkan sandi admin dulu untuk mereset profil.');
-      return;
-    }
 
     const path = `cast_members/${memberId}`;
     setIsSavingCloud(true);
@@ -644,6 +649,7 @@ export default function App() {
       await deleteDoc(doc(db, 'cast_members', memberId));
       showToast(`Profil ${original.name} dikembalikan ke default`);
     } catch (error) {
+      showToast(`Gagal mereset profil ${original.name}`);
       handleFirestoreError(error, OperationType.DELETE, path);
     } finally {
       setIsSavingCloud(false);
@@ -651,16 +657,14 @@ export default function App() {
   };
 
   const handleDeleteCustomPolaroid = async (id: string): Promise<void> => {
-    if (!isAdminUnlocked) {
-      showToast('Masukkan sandi admin dulu untuk menghapus polaroid.');
-      return;
-    }
+    if (!isAdminUnlocked) return;
     const path = `custom_polaroids/${id}`;
     setIsSavingCloud(true);
     try {
       await deleteDoc(doc(db, 'custom_polaroids', id));
-      showToast('Polaroid dihapus dari cloud');
+      showToast('Polaroid dihapus');
     } catch (error) {
+      showToast('Gagal menghapus Polaroid');
       handleFirestoreError(error, OperationType.DELETE, path);
     } finally {
       setIsSavingCloud(false);
@@ -668,17 +672,115 @@ export default function App() {
   };
 
   const handleDeleteCustomEpisode = async (id: string): Promise<void> => {
-    if (!isAdminUnlocked) {
-      showToast('Masukkan sandi admin dulu untuk menghapus foto galeri.');
-      return;
-    }
+    if (!isAdminUnlocked) return;
     const path = `custom_episodes/${id}`;
     setIsSavingCloud(true);
     try {
       await deleteDoc(doc(db, 'custom_episodes', id));
-      showToast('Foto galeri dihapus dari cloud');
+      showToast('Foto galeri dihapus');
     } catch (error) {
+      showToast('Gagal menghapus foto galeri');
       handleFirestoreError(error, OperationType.DELETE, path);
+    } finally {
+      setIsSavingCloud(false);
+    }
+  };
+
+  const handleUpdateCustomPolaroid = async (
+    id: string,
+    payload: {
+      title: string;
+      date: string;
+      location: string;
+      caption: string;
+      story: string;
+      imageUrl: string;
+      taggedIds: string[];
+    }
+  ): Promise<boolean> => {
+    if (!isAdminUnlocked) return false;
+
+    const cleanTitle = clampString(payload.title, 80) || 'Momen Baru';
+    const cleanDate = clampString(payload.date.toUpperCase(), 32) || 'NOV 2026';
+    const cleanLocation = clampString(payload.location, 80) || 'Manado, ID';
+    const cleanCaption = clampString(payload.caption, 160) || cleanTitle;
+    const cleanStory = clampString(payload.story, 600) || cleanCaption;
+    const cleanImageUrl = clampString(payload.imageUrl, 550000);
+    const cleanTaggedIds = payload.taggedIds.slice(0, 16);
+
+    const path = `custom_polaroids/${id}`;
+    setIsSavingCloud(true);
+    try {
+      await updateDoc(doc(db, 'custom_polaroids', id), {
+        title: cleanTitle,
+        date: cleanDate,
+        caption: cleanCaption,
+        location: cleanLocation,
+        imageUrl: cleanImageUrl,
+        story: cleanStory,
+        taggedIds: cleanTaggedIds,
+      });
+      showToast(`Polaroid "${cleanTitle}" berhasil diperbarui!`);
+      return true;
+    } catch (error) {
+      showToast('Gagal memperbarui Polaroid');
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    } finally {
+      setIsSavingCloud(false);
+    }
+  };
+
+  const handleUpdateCustomEpisode = async (
+    id: string,
+    payload: {
+      title: string;
+      date: string;
+      location: string;
+      caption: string;
+      story: string;
+      imageUrl: string;
+      taggedIds: string[];
+    }
+  ): Promise<boolean> => {
+    if (!isAdminUnlocked) return false;
+
+    const existingEp = customEpisodes.find((e) => e.id === id);
+    const cleanTitle = clampString(payload.title, 80) || 'Momen Baru';
+    const cleanDate = clampString(payload.date.toUpperCase(), 32) || 'NOV 2026';
+    const cleanLocation = clampString(payload.location, 80) || 'Manado, ID';
+    const cleanCaption = clampString(payload.caption, 240) || cleanTitle;
+    const cleanStory = clampString(payload.story, 600) || cleanCaption;
+    const cleanImageUrl = clampString(payload.imageUrl, 550000);
+    const cleanTaggedIds = payload.taggedIds.slice(0, 16);
+    const yearMatch = cleanDate.match(/\d{4}/);
+    const rawYear = yearMatch ? yearMatch[0] : existingEp?.year || '2026';
+    const cleanYear = clampString(rawYear.length >= 4 ? rawYear : '2026', 16);
+
+    const taggedNames = members
+      .filter((m) => cleanTaggedIds.includes(m.id))
+      .map((m) => m.name)
+      .slice(0, 16);
+
+    const path = `custom_episodes/${id}`;
+    setIsSavingCloud(true);
+    try {
+      await updateDoc(doc(db, 'custom_episodes', id), {
+        code: clampString(existingEp?.code || 'S06 • EP 01', 32),
+        year: cleanYear,
+        dateLocation: clampString(`${cleanDate} • ${cleanLocation.toUpperCase()}`, 100),
+        title: cleanTitle,
+        synopsis: cleanCaption,
+        location: cleanLocation,
+        duration: clampString(existingEp?.duration || '18m', 16),
+        imageUrl: cleanImageUrl,
+        directorNote: cleanStory,
+        castNames: taggedNames.length > 0 ? taggedNames : ['Peksis 25 Squad'],
+      });
+      showToast(`Memori Timeline "${cleanTitle}" berhasil diperbarui!`);
+      return true;
+    } catch (error) {
+      showToast('Gagal memperbarui memori Timeline');
+      handleFirestoreError(error, OperationType.UPDATE, path);
     } finally {
       setIsSavingCloud(false);
     }
@@ -694,7 +796,7 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
         onOpenMyList={() => setMyListOpen(true)}
         onOpenAdmin={() => {
-          setAdminInitialTab('memory');
+          setAdminInitialTab('profile');
           setAdminInitialMemberId(undefined);
           setAdminModalOpen(true);
         }}
@@ -753,12 +855,12 @@ export default function App() {
             isSavingCloud={isSavingCloud}
             onUnlockSuccess={() => {
               setIsAdminUnlocked(true);
-              showToast('Selamat datang di Studio Peksis 25!');
+              showToast('Selamat datang di Kanal Admin Peksis 25!');
             }}
             onLock={() => {
               setIsAdminUnlocked(false);
               setAdminModalOpen(false);
-              showToast('Admin Studio dikunci kembali');
+              showToast('Kanal Admin dikunci kembali');
             }}
             onClose={() => setAdminModalOpen(false)}
             members={members}
@@ -767,32 +869,34 @@ export default function App() {
             customPolaroids={customPolaroids}
             customEpisodes={customEpisodes}
             onAddMemory={handleAddMemory}
+            onUpdateCustomPolaroid={handleUpdateCustomPolaroid}
+            onUpdateCustomEpisode={handleUpdateCustomEpisode}
             onDeleteCustomPolaroid={handleDeleteCustomPolaroid}
             onDeleteCustomEpisode={handleDeleteCustomEpisode}
           />
         )}
 
-        {selectedEpisode && (
+        {activeSelectedEpisode && (
           <TapePlayerModal
-            episode={selectedEpisode}
+            episode={activeSelectedEpisode}
             episodes={allEpisodes}
             onChangeEpisode={setSelectedEpisode}
-            isSaved={savedItemIds.includes(selectedEpisode.id)}
+            isSaved={savedItemIds.includes(activeSelectedEpisode.id)}
             onToggleSave={handleToggleItemSaved}
             onClose={() => setSelectedEpisode(null)}
           />
         )}
 
-        {selectedMember && (
+        {activeSelectedMember && (
           <CastDossierModal
-            member={selectedMember}
+            member={activeSelectedMember}
             onSelectEpisodeCode={(code) => {
               const ep = allEpisodes.find((e) => e.code === code) || allEpisodes[0];
               setSelectedMember(null);
               setSelectedEpisode(ep);
             }}
             onEditInStudio={() => {
-              const targetId = selectedMember.id;
+              const targetId = activeSelectedMember.id;
               setSelectedMember(null);
               setAdminInitialTab('profile');
               setAdminInitialMemberId(targetId);
@@ -802,11 +906,11 @@ export default function App() {
           />
         )}
 
-        {selectedMemory && (
+        {activeSelectedMemory && (
           <PolaroidLightboxModal
-            memory={selectedMemory}
+            memory={activeSelectedMemory}
             members={members}
-            isSaved={savedItemIds.includes(selectedMemory.id)}
+            isSaved={savedItemIds.includes(activeSelectedMemory.id)}
             onToggleSave={handleToggleItemSaved}
             onClose={() => setSelectedMemory(null)}
           />

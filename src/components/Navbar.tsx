@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { useFriendshipCounter } from '../utils/friendshipTime';
 import { PersisLogo } from './PersisLogo';
@@ -22,27 +22,6 @@ interface NavbarProps {
   myListCount: number;
 }
 
-const NOTIFICATIONS = [
-  {
-    id: 'n1',
-    title: 'Graduation Day Uploaded',
-    detail: 'Penamatan Kelas XII SMA Negeri 1 Manado kini hadir di Galeri',
-    time: 'Baru saja',
-  },
-  {
-    id: 'n2',
-    title: 'Pas Masih Menetas (PK & OSIS 2025)',
-    detail: 'Episode pembuka era putih abu-abu telah diarsipkan',
-    time: '2j lalu',
-  },
-  {
-    id: 'n3',
-    title: 'Soundtrack: Tujuh Belas — Tulus',
-    detail: 'Album Manusia (2022) · Klik ikon musik untuk memutar lagu',
-    time: 'Audio',
-  },
-];
-
 export function Navbar({
   activeNav,
   onNavigate,
@@ -53,9 +32,7 @@ export function Navbar({
   onToggleSound,
   myListCount,
 }: NavbarProps) {
-  const [notifOpen, setNotifOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const notifRef = useRef<HTMLDivElement>(null);
   const { days, hours, minutes, seconds } = useFriendshipCounter();
   const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -65,16 +42,6 @@ export function Navbar({
     damping: 32,
     restDelta: 0.001,
   });
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setNotifOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const navItems: { id: NavSectionId; label: string }[] = [
     { id: 'home', label: 'Home' },
@@ -187,56 +154,6 @@ export function Navbar({
           >
             <span className="material-symbols-outlined text-[21px]">search</span>
           </button>
-
-          <div className="relative flex items-center" ref={notifRef}>
-            <button
-              aria-label="Notifications"
-              aria-expanded={notifOpen}
-              onClick={() => setNotifOpen((prev) => !prev)}
-              className="w-9 h-9 text-on-surface-variant hover:text-on-surface hover:bg-white/[0.06] transition-colors flex items-center justify-center rounded-lg focus-visible:ring-2 focus-visible:ring-primary-container cursor-pointer"
-              type="button"
-            >
-              <span className="material-symbols-outlined text-[21px]">notifications</span>
-            </button>
-
-            {notifOpen && (
-              <div className="absolute right-0 top-12 w-80 bg-surface-container/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-3.5 z-50">
-                <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-white/[0.08]">
-                  <span className="font-label-badge text-[11px] uppercase tracking-wider text-on-surface font-bold">
-                    Pembaruan Arsip
-                  </span>
-                  <span className="text-[11px] font-mono text-primary">Peksis 25</span>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  {NOTIFICATIONS.map((n) => (
-                    <button
-                      key={n.id}
-                      type="button"
-                      onClick={() => {
-                        setNotifOpen(false);
-                        if (n.id === 'n3') {
-                          onToggleSound();
-                        } else {
-                          onNavigate('timeline-gallery');
-                        }
-                      }}
-                      className="text-left p-2.5 rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13px] font-semibold text-on-surface">{n.title}</span>
-                        <span className="text-[10px] font-mono text-on-surface-variant/65 shrink-0">
-                          {n.time}
-                        </span>
-                      </div>
-                      <p className="text-[12px] text-on-surface-variant mt-0.5 leading-relaxed">
-                        {n.detail}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
 
           <button
             type="button"

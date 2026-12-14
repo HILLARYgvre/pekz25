@@ -33,10 +33,6 @@ service cloud.firestore {
       );
     }
 
-    function isAdminRecordAuthor(val) {
-      return val is string && val.size() >= 1 && val.size() <= 128;
-    }
-
     function isValidMemberId(id) {
       return id in [
         'cindy', 'lim', 'fila', 'beauty', 'nai', 'adrian',
@@ -44,6 +40,17 @@ service cloud.firestore {
         'keyra', 'sheryl', 'mel',
         'nia', 'daniel', 'shine'
       ];
+    }
+
+    function isCanonicalRole(memberId, role) {
+      return (memberId in ['cindy', 'lim', 'fila', 'beauty', 'nai', 'adrian'] && role == 'Pekak')
+        || (memberId in ['adel', 'rena', 'marvel', 'eze'] && role == 'Filsuf')
+        || (memberId in ['keyra', 'sheryl', 'mel'] && role == 'Word')
+        || (memberId in ['nia', 'daniel', 'shine'] && role == 'Doi');
+    }
+
+    function cindyLockedImageUrl() {
+      return 'https://lh3.googleusercontent.com/aida-public/AB6AXuBcao5pJ4ubSqSZaXwVLlTZfm0yKEbZgujpPd86nckJVB40yBXFhnz6Y4VNrfsJH-_fIkMaYFTCtcBlRF1tN2UqSA-ejkqDUFS4qAtk18ZFkNfyLkd6JDuKet8oVzRRcz08di6JwZqq_9tQ8MV5jIbb1q2OqgoaBjuYhvG1kBdygxzkG7CR6rSCXmmwuIiXFtekOu1yVQwvnR18AMujjuTUIXpMz3u8utIkhNdMhK-1';
     }
 
     function isValidCastMemberOverride(data, memberId) {
@@ -58,14 +65,15 @@ service cloud.firestore {
         && data.memberId is string
         && data.memberId == memberId
         && isValidMemberId(memberId)
-        && data.role is string && data.role.size() >= 1 && data.role.size() <= 60
+        && data.role is string && isCanonicalRole(memberId, data.role)
         && data.bio is string && data.bio.size() >= 1 && data.bio.size() <= 280
         && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 550000
+        && (memberId != 'cindy' || data.imageUrl == cindyLockedImageUrl())
         && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40
         && data.instagramUrl is string && data.instagramUrl.size() >= 1 && data.instagramUrl.size() <= 240
         && data.linkedinUrl is string && data.linkedinUrl.size() <= 240
         && data.updatedAt is timestamp && data.updatedAt == request.time
-        && isAdminRecordAuthor(data.updatedBy);
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
     }
 
     function isValidCustomPolaroid(data) {
@@ -135,14 +143,6 @@ service cloud.firestore {
         && data.grantedAt == request.time;
     }
 
-    function isValidSiteHeroSetting(data) {
-      return data.keys().hasAll(['heroImageUrl', 'updatedAt', 'updatedBy'])
-        && data.keys().hasOnly(['heroImageUrl', 'updatedAt', 'updatedBy'])
-        && data.heroImageUrl is string && data.heroImageUrl.size() >= 1 && data.heroImageUrl.size() <= 550000
-        && data.updatedAt is timestamp && data.updatedAt == request.time
-        && isAdminRecordAuthor(data.updatedBy);
-    }
-
     match /cast_members/{memberId} {
       allow get: if isValidId(memberId);
       allow list: if true;
@@ -150,10 +150,11 @@ service cloud.firestore {
       allow update: if isValidId(memberId)
         && isValidCastMemberOverride(incoming(), memberId)
         && incoming().memberId == existing().memberId
+        && (memberId != 'cindy' || incoming().imageUrl == existing().imageUrl)
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'role', 'bio', 'imageUrl', 'handle', 'instagramUrl', 'linkedinUrl', 'updatedAt', 'updatedBy'
         ]);
-      allow delete: if isValidId(memberId);
+      allow delete: if isValidId(memberId) && isValidMemberId(memberId);
     }
 
     match /custom_polaroids/{polaroidId} {
@@ -186,13 +187,6 @@ service cloud.firestore {
           'code', 'year', 'dateLocation', 'title', 'synopsis', 'location', 'duration', 'imageUrl', 'directorNote', 'castNames'
         ]);
       allow delete: if isValidId(episodeId);
-    }
-
-    match /site_settings/{settingId} {
-      allow get: if settingId == 'hero';
-      allow list: if true;
-      allow create, update: if settingId == 'hero' && isValidSiteHeroSetting(incoming());
-      allow delete: if settingId == 'hero';
     }
 
     match /guestbook_messages/{entryId} {

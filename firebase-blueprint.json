@@ -2,7 +2,7 @@
   "entities": {
     "CastMemberOverride": {
       "title": "CastMemberOverride",
-      "description": "Admin-editable profile fields for each of the 16 locked Peksis 25 members.",
+      "description": "Admin-editable profile fields for each of the 16 locked Peksis 25 members. Name, role, and Cindy imageUrl are locked.",
       "type": "object",
       "properties": {
         "memberId": {
@@ -16,7 +16,8 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 60,
-          "description": "Member role or division."
+          "enum": ["Pekak", "Filsuf", "Word", "Doi"],
+          "description": "Locked canonical member division role."
         },
         "bio": {
           "type": "string",
@@ -28,7 +29,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 550000,
-          "description": "Profile portrait URL or compressed JPEG data URL."
+          "description": "Profile portrait URL or compressed JPEG data URL (locked for Cindy)."
         },
         "handle": {
           "type": "string",
@@ -57,7 +58,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "UID of admin who updated the profile."
+          "description": "Studio actor identifier."
         }
       },
       "required": [

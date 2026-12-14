@@ -12,10 +12,12 @@ interface FloatingMessagesSectionProps {
   onSubmitMessage: (author: string, text: string) => Promise<boolean>;
 }
 
-const LANE_SPEEDS = [42, 54, 46];
-const LANE_DIRECTIONS: ('left' | 'right')[] = ['left', 'right', 'left'];
-const BOB_AMOUNTS = [10, -12, 8, -9, 11, -7];
-const TILTS = [-1.4, 1.1, -0.8, 1.5, -1.1, 0.9];
+const FLOAT_OFFSETS = [
+  { x: [-14, 16, -14], y: [-8, 10, -8], r: [-1.2, 1.0, -1.2], d: 6.2 },
+  { x: [16, -14, 16], y: [9, -11, 9], r: [1.1, -0.9, 1.1], d: 7.1 },
+  { x: [-12, 14, -12], y: [11, -8, 11], r: [-0.8, 1.2, -0.8], d: 6.7 },
+  { x: [14, -16, 14], y: [-10, 9, -10], r: [0.9, -1.1, 0.9], d: 7.5 },
+];
 
 function formatShortDate(dateKey: string): string {
   try {
@@ -59,13 +61,13 @@ export function FloatingMessagesSection({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedNote]);
 
-  // Split messages evenly across 3 depth lanes so floating notes never collide
+  // Distribute unique messages evenly across up to 3 visual lanes (zero duplicates)
   const lanes = useMemo(() => {
     const grouped: GuestbookMessage[][] = [[], [], []];
     messages.forEach((msg, i) => {
       grouped[i % 3].push(msg);
     });
-    return grouped;
+    return grouped.filter((lane) => lane.length > 0);
   }, [messages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -84,10 +86,14 @@ export function FloatingMessagesSection({
       return;
     }
 
-    const ok = await onSubmitMessage(cleanAuthor, cleanText);
-    if (ok) {
-      setAuthor('');
-      setText('');
+    try {
+      const ok = await onSubmitMessage(cleanAuthor, cleanText);
+      if (ok) {
+        setAuthor('');
+        setText('');
+      }
+    } catch {
+      setErrorMsg('Gagal mengirim pesan ke server. Coba beberapa saat lagi.');
     }
   };
 
@@ -213,112 +219,73 @@ export function FloatingMessagesSection({
         )}
       </div>
 
-      {/* Floating Sky Stage OR Clean Grid List */}
+      {/* Floating Sky Stage (Unique Messages Only — Zero Duplication) OR Clean Grid List */}
       {isLoading ? (
-        <div className="min-h-[340px] rounded-2xl border border-white/[0.06] bg-surface-container/40 flex items-center justify-center text-[13px] font-mono text-on-surface-variant">
+        <div className="min-h-[280px] rounded-2xl border border-white/[0.06] bg-surface-container/40 flex items-center justify-center text-[13px] font-mono text-on-surface-variant">
           Memuat pesan...
         </div>
       ) : messages.length === 0 ? (
-        <div className="min-h-[280px] rounded-2xl border border-white/[0.06] bg-surface-container/40 flex items-center justify-center text-[14px] text-on-surface-variant">
+        <div className="min-h-[260px] rounded-2xl border border-white/[0.06] bg-surface-container/40 flex items-center justify-center text-[14px] text-on-surface-variant">
           Belum ada pesan. Jadilah yang pertama nitip kata hari ini.
         </div>
       ) : viewMode === 'floating' ? (
-        <div className="relative rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#171616] via-[#0e0e0e] to-[#151414] py-10 sm:py-12 overflow-hidden">
-          {/* Atmospheric edge masks for silky entry/exit */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 bg-gradient-to-r from-[#111111] to-transparent z-20"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 bg-gradient-to-l from-[#111111] to-transparent z-20"
-          />
+        <div className="relative rounded-2xl border border-white/[0.08] bg-gradient-to-b from-[#171616] via-[#0e0e0e] to-[#151414] py-10 sm:py-12 px-4 sm:px-8 overflow-hidden">
+          <div className="flex flex-col gap-6 sm:gap-8">
+            {lanes.map((laneMsgs, laneIndex) => (
+              <div
+                key={laneIndex}
+                className="flex flex-wrap items-center justify-center gap-6 sm:gap-9 py-2"
+              >
+                {laneMsgs.map((msg, idx) => {
+                  const preset = FLOAT_OFFSETS[(idx + laneIndex) % FLOAT_OFFSETS.length];
+                  const staggerDelay = ((idx + laneIndex) % 5) * 0.25;
 
-          <div className="flex flex-col gap-7 sm:gap-9">
-            {lanes.map((laneMsgs, laneIndex) => {
-              if (laneMsgs.length === 0) return null;
-              const minItems = Math.max(laneMsgs.length, 4);
-              const baseItems: GuestbookMessage[] = [];
-              while (baseItems.length < minItems) {
-                baseItems.push(...laneMsgs);
-              }
-              const direction = LANE_DIRECTIONS[laneIndex % LANE_DIRECTIONS.length];
-              const durationSec = LANE_SPEEDS[laneIndex % LANE_SPEEDS.length];
-
-              return (
-                <div key={laneIndex} className="floating-lane relative w-full overflow-hidden py-3">
-                  <div
-                    className="floating-track flex items-center w-max"
-                    style={
-                      prefersReduced
-                        ? undefined
-                        : {
-                            animation: `${
-                              direction === 'left' ? 'float-drift-left' : 'float-drift-right'
-                            } ${durationSec}s linear infinite`,
-                          }
-                    }
-                  >
-                    {[0, 1].map((dupIdx) => (
-                      <div
-                        key={dupIdx}
-                        aria-hidden={dupIdx === 1 || undefined}
-                        className="flex items-center gap-6 sm:gap-8 pr-6 sm:pr-8 shrink-0"
-                      >
-                        {baseItems.map((msg, idx) => {
-                          const bob = BOB_AMOUNTS[(idx + laneIndex) % BOB_AMOUNTS.length];
-                          const tilt = TILTS[(idx + laneIndex * 2) % TILTS.length];
-                          const bobDuration = 4.2 + ((idx + laneIndex) % 4) * 0.8;
-
-                          return (
-                            <motion.button
-                              key={`${msg.id}-${dupIdx}-${idx}`}
-                              type="button"
-                              tabIndex={dupIdx === 1 ? -1 : undefined}
-                              onClick={() => setSelectedNote(msg)}
-                              animate={
-                                prefersReduced
-                                  ? undefined
-                                  : {
-                                      y: [0, bob, 0, -bob * 0.7, 0],
-                                      rotate: [tilt, -tilt * 0.6, tilt],
-                                    }
-                              }
-                              transition={
-                                prefersReduced
-                                  ? undefined
-                                  : {
-                                      duration: bobDuration,
-                                      repeat: Infinity,
-                                      ease: 'easeInOut',
-                                    }
-                              }
-                              whileHover={{ scale: 1.05, rotate: 0 }}
-                              className="text-left max-w-[270px] sm:max-w-[310px] shrink-0 px-5 py-3.5 rounded-2xl bg-white/[0.035] hover:bg-white/[0.08] border border-white/[0.08] hover:border-primary-container/55 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition-colors cursor-pointer"
-                            >
-                              <p className="text-[14px] sm:text-[15px] text-on-surface leading-snug font-medium">
-                                “{msg.text}”
-                              </p>
-                              <div className="mt-2 flex items-center gap-2 text-[11px] font-mono text-primary/90">
-                                <span className="font-semibold text-on-surface-variant">
-                                  — {msg.author}
-                                </span>
-                                <span aria-hidden="true" className="text-white/25">
-                                  ·
-                                </span>
-                                <span className="text-on-surface-variant/60">
-                                  {formatShortDate(msg.dateKey)}
-                                </span>
-                              </div>
-                            </motion.button>
-                          );
-                        })}
+                  return (
+                    <motion.button
+                      key={msg.id}
+                      type="button"
+                      onClick={() => setSelectedNote(msg)}
+                      animate={
+                        prefersReduced
+                          ? undefined
+                          : {
+                              x: preset.x,
+                              y: preset.y,
+                              rotate: preset.r,
+                            }
+                      }
+                      transition={
+                        prefersReduced
+                          ? undefined
+                          : {
+                              duration: preset.d,
+                              delay: staggerDelay,
+                              repeat: Infinity,
+                              ease: 'easeInOut',
+                            }
+                      }
+                      whileHover={{ scale: 1.05, rotate: 0 }}
+                      className="text-left max-w-[290px] sm:max-w-[330px] px-5 py-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-primary-container/55 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.35)] transition-colors cursor-pointer"
+                    >
+                      <p className="text-[14px] sm:text-[15px] text-on-surface leading-snug font-medium">
+                        “{msg.text}”
+                      </p>
+                      <div className="mt-2 flex items-center gap-2 text-[11px] font-mono text-primary/90">
+                        <span className="font-semibold text-on-surface-variant">
+                          — {msg.author}
+                        </span>
+                        <span aria-hidden="true" className="text-white/25">
+                          ·
+                        </span>
+                        <span className="text-on-surface-variant/60">
+                          {formatShortDate(msg.dateKey)}
+                        </span>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         </div>
       ) : (
@@ -338,10 +305,13 @@ export function FloatingMessagesSection({
         </div>
       )}
 
-      {/* Focused Note Reader Modal (lightweight inline dialog) */}
+      {/* Focused Note Reader Modal */}
       {selectedNote && (
         <div
-          className="fixed inset-0 z-50 bg-background/85 backdrop-blur-lg flex items-center justify-center p-4"
+          data-lenis-prevent=""
+          data-lenis-prevent-wheel=""
+          data-lenis-prevent-touch=""
+          className="fixed inset-0 z-50 bg-background/85 backdrop-blur-lg flex items-center justify-center p-4 overscroll-contain"
           onClick={() => setSelectedNote(null)}
           role="dialog"
           aria-modal="true"
