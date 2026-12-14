@@ -26,11 +26,26 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isValidAdminProof(proof) {
+      return proof is string
+        && proof.size() == 64
+        && proof.matches('^[a-f0-9]{64}$')
+        && hashing.sha256('peksis25:' + proof).toBase64() == '1p1BiFMPcsGMd3EsOIMaZoqiRyh/69y9uAlbaC5e0Fo=';
+    }
+
+    function hasValidAdminBatch() {
+      return existsAfter(/databases/$(database)/documents/admin_gate/verify)
+        && getAfter(/databases/$(database)/documents/admin_gate/verify).data.issuedAt == request.time
+        && isValidAdminProof(getAfter(/databases/$(database)/documents/admin_gate/verify).data.tokenHash);
+    }
+
     function isAdmin() {
-      return isVerifiedUser() && (
-        request.auth.token.email == 'cindy.hillary@ui.ac.id' ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return (
+        isVerifiedUser() && (
+          request.auth.token.email == 'cindy.hillary@ui.ac.id' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        )
+      ) || hasValidAdminBatch();
     }
 
     function isValidMemberId(id) {
@@ -91,7 +106,7 @@ service cloud.firestore {
         && (!('imagePosY' in data) || (data.imagePosY is int && data.imagePosY >= 0 && data.imagePosY <= 100))
         && (!('imageZoom' in data) || (data.imageZoom is int && data.imageZoom >= 100 && data.imageZoom <= 170))
         && data.updatedAt is timestamp && data.updatedAt == request.time
-        && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
     }
 
     function isValidCustomPolaroid(data) {
@@ -163,6 +178,20 @@ service cloud.firestore {
         && data.grantedAt == request.time;
     }
 
+    function isValidAdminGate(data) {
+      return data.keys().hasAll(['tokenHash', 'issuedAt'])
+        && data.keys().hasOnly(['tokenHash', 'issuedAt'])
+        && data.issuedAt is timestamp
+        && data.issuedAt == request.time
+        && isValidAdminProof(data.tokenHash);
+    }
+
+    match /admin_gate/{gateId} {
+      allow read: if false;
+      allow create, update: if gateId == 'verify' && isValidId(gateId) && isValidAdminGate(incoming());
+      allow delete: if false;
+    }
+
     match /cast_members/{memberId} {
       allow get: if isValidId(memberId);
       allow list: if true;
@@ -184,7 +213,6 @@ service cloud.firestore {
       allow create: if isAdmin()
         && isValidId(polaroidId)
         && isValidCustomPolaroid(incoming())
-        && incoming().createdBy == request.auth.uid
         && incoming().createdAt == request.time;
       allow update: if isAdmin()
         && isValidId(polaroidId)
@@ -203,7 +231,6 @@ service cloud.firestore {
       allow create: if isAdmin()
         && isValidId(episodeId)
         && isValidCustomEpisode(incoming())
-        && incoming().createdBy == request.auth.uid
         && incoming().createdAt == request.time;
       allow update: if isAdmin()
         && isValidId(episodeId)

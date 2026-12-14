@@ -17,15 +17,13 @@ import {
 } from '../utils/imageLayout';
 import { PersisLogo } from './PersisLogo';
 import { ResilientImage } from './ResilientImage';
+import { verifyAdminPassword } from '../utils/adminAuth';
 import { isSafeHttpUrl, sanitizeExternalHref, sanitizeImageSrc } from '../utils/urlSafety';
 
 interface AdminStudioModalProps {
   isUnlocked: boolean;
-  authEmail: string | null;
-  authError: string;
-  isAuthPending: boolean;
-  onSignInGoogle: () => Promise<void>;
-  onSignOutGoogle: () => Promise<void>;
+  onUnlockSuccess: (proofHex: string) => void;
+  onLock: () => void;
   onClose: () => void;
   isSavingCloud: boolean;
   members: CastMember[];
@@ -109,11 +107,8 @@ const FOCAL_PRESETS: { label: string; x: number; y: number }[] = [
 
 export function AdminStudioModal({
   isUnlocked,
-  authEmail,
-  authError,
-  isAuthPending,
-  onSignInGoogle,
-  onSignOutGoogle,
+  onUnlockSuccess,
+  onLock,
   onClose,
   isSavingCloud,
   members,
@@ -129,6 +124,10 @@ export function AdminStudioModal({
   initialTab = 'profile',
   initialMemberId,
 }: AdminStudioModalProps) {
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [verifyingPassword, setVerifyingPassword] = useState(false);
+  const [errorShake, setErrorShake] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [activeTab, setActiveTab] = useState<'profile' | 'memory' | 'manage'>(initialTab);
   const [manageFilter, setManageFilter] = useState<'all' | 'episode' | 'polaroid'>('all');
@@ -242,6 +241,26 @@ export function AdminStudioModal({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (verifyingPassword) return;
+    setVerifyingPassword(true);
+    try {
+      const proof = await verifyAdminPassword(password);
+      if (proof) {
+        setErrorMsg('');
+        setPassword('');
+        onUnlockSuccess(proof);
+      } else {
+        setErrorMsg('Password salah, coba periksa lagi.');
+        setErrorShake(true);
+        setTimeout(() => setErrorShake(false), 500);
+      }
+    } finally {
+      setVerifyingPassword(false);
+    }
+  };
 
 
   const handleProfileImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -475,10 +494,14 @@ export function AdminStudioModal({
       aria-label="Kanal Admin Peksis 25"
     >
       {!isUnlocked ? (
-        /* VERIFIED GOOGLE ADMIN GATE (ENFORCED BY FIREBASE AUTH & FIRESTORE RULES) */
+        /* PASSWORD-ONLY GATE (CRYPTOGRAPHICALLY VERIFIED AGAINST FIRESTORE RULES) */
         <motion.div
           initial={{ scale: 0.92, y: 20, opacity: 0 }}
-          animate={{ scale: 1, y: 0, opacity: 1 }}
+          animate={
+            errorShake
+              ? { x: [-10, 10, -8, 8, -4, 4, 0], scale: 1, y: 0, opacity: 1 }
+              : { x: 0, scale: 1, y: 0, opacity: 1 }
+          }
           transition={{ type: 'spring', stiffness: 360, damping: 24 }}
           className="relative w-full max-w-md bg-surface-container rounded-2xl border border-white/[0.08] shadow-[0_24px_80px_rgba(0,0,0,0.65)] p-6 sm:p-8"
           onClick={(e) => e.stopPropagation()}
@@ -498,61 +521,62 @@ export function AdminStudioModal({
               Kanal Admin
             </h2>
             <p className="text-[13px] text-on-surface-variant leading-relaxed">
-              Masuk dengan akun Google Admin terverifikasi untuk mengubah profil &amp; mengelola memories Peksis 25.
+              Masukkan password untuk mengelola profil anggota &amp; menambah memories Peksis 25.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3.5">
-            {authEmail && (
-              <div className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] text-[12px] text-on-surface-variant flex items-center justify-between gap-2">
-                <span className="truncate">Akun aktif: <strong className="text-on-surface">{authEmail}</strong></span>
-                <button
-                  type="button"
-                  disabled={isAuthPending}
-                  onClick={() => void onSignOutGoogle()}
-                  className="text-primary hover:underline font-semibold shrink-0 cursor-pointer"
-                >
-                  Keluar
-                </button>
-              </div>
-            )}
+          <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-4">
+            <div className="relative">
+              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary text-[20px]">
+                key
+              </span>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                autoFocus
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (errorMsg) setErrorMsg('');
+                }}
+                placeholder="Masukkan password admin..."
+                className="w-full pl-11 pr-11 py-3 rounded-xl bg-surface-container-lowest border border-white/[0.1] focus:border-primary-container text-on-surface placeholder:text-on-surface-variant/50 text-[14px] focus:outline-none transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  {showPassword ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
 
-            {authError && (
+            {errorMsg && (
               <motion.p
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="px-3.5 py-2.5 rounded-xl bg-error-container/30 border border-error/30 text-[12px] text-error font-medium flex items-start gap-2"
+                className="text-[12px] text-error font-medium flex items-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">gpp_maybe</span>
-                <span>{authError}</span>
+                <span className="material-symbols-outlined text-[16px]">error</span>
+                {errorMsg}
               </motion.p>
             )}
 
             <motion.button
               whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.98 }}
-              type="button"
-              disabled={isAuthPending}
-              onClick={() => void onSignInGoogle()}
-              className="w-full py-3.5 px-4 rounded-xl bg-primary-container hover:bg-tertiary-container disabled:opacity-60 text-on-primary-container font-headline-md text-[14px] font-bold uppercase tracking-wider shadow-[0_8px_24px_rgba(229,9,20,0.35)] transition-colors cursor-pointer flex items-center justify-center gap-2.5"
+              type="submit"
+              disabled={verifyingPassword}
+              className="w-full py-3 rounded-xl bg-primary-container hover:bg-tertiary-container disabled:opacity-60 text-on-primary-container font-headline-md text-[14px] font-bold uppercase tracking-wider shadow-[0_8px_24px_rgba(229,9,20,0.35)] transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[19px]">verified_user</span>
-              <span>
-                {isAuthPending
-                  ? 'Memverifikasi Akun...'
-                  : authEmail
-                    ? 'Ganti Akun Google Admin'
-                    : 'Masuk dengan Google Admin'}
-              </span>
+              {verifyingPassword ? 'Memverifikasi...' : 'Masuk Admin'}
             </motion.button>
-
-            <p className="text-[11px] text-on-surface-variant/75 text-center leading-relaxed">
-              Dilindungi Firebase Auth &amp; Firestore Security Rules — akun non-admin otomatis ditolak oleh server.
-            </p>
-          </div>
+          </form>
         </motion.div>
       ) : (
-        /* UNLOCKED VERIFIED ADMIN DASHBOARD */
+        /* UNLOCKED ADMIN DASHBOARD */
         <motion.div
           initial={{ scale: 0.95, y: 18, opacity: 0 }}
           animate={{ scale: 1, y: 0, opacity: 1 }}
@@ -565,13 +589,12 @@ export function AdminStudioModal({
             <div className="flex items-center gap-3 min-w-0">
               <PersisLogo size="sm" />
               <div className="h-5 w-px bg-white/10 hidden sm:block" />
-              <div className="flex flex-col min-w-0">
-                <span className="text-[13px] font-headline-md font-bold text-on-surface leading-tight truncate">
+              <div className="hidden sm:flex flex-col">
+                <span className="text-[13px] font-headline-md font-bold text-on-surface leading-tight">
                   Kanal Admin Peksis 25
                 </span>
-                <span className="text-[11px] text-[#46D369] truncate flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[13px]">verified_user</span>
-                  <span className="truncate">Tersambung ke Firebase Cloud ({authEmail})</span>
+                <span className="text-[11px] text-on-surface-variant">
+                  Edit profil anggota &amp; kelola foto memories
                 </span>
               </div>
             </div>
@@ -579,12 +602,11 @@ export function AdminStudioModal({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                disabled={isAuthPending}
-                onClick={() => void onSignOutGoogle()}
+                onClick={onLock}
                 className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]">logout</span>
-                <span>Keluar Google</span>
+                <span className="material-symbols-outlined text-[16px]">lock</span>
+                <span>Kunci</span>
               </button>
               <button
                 type="button"

@@ -17,8 +17,6 @@ gsap.registerPlugin(ScrollTrigger);
 interface CastSectionProps {
   members: CastMember[];
   onSelectMember: (member: CastMember) => void;
-  onOpenStudio: () => void;
-  onEditMember: (member: CastMember) => void;
 }
 
 const FILTERS: { id: 'all' | CastCategory; label: string }[] = [
@@ -65,8 +63,6 @@ function LinkedInLogo({ className = 'w-3.5 h-3.5' }: { className?: string }) {
 export function CastSection({
   members,
   onSelectMember,
-  onOpenStudio,
-  onEditMember,
 }: CastSectionProps) {
   const [activeFilter, setActiveFilter] = useState<'all' | CastCategory>('all');
   const gridRef = useRef<HTMLDivElement>(null);
@@ -218,43 +214,32 @@ export function CastSection({
           </p>
         </div>
 
-        {/* Filter Segmented Control + Quick Edit Studio CTA */}
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-surface-container border border-white/[0.06] rounded-xl">
-            {FILTERS.map((filter) => {
-              const isActive = activeFilter === filter.id;
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  onClick={() => setActiveFilter(filter.id)}
-                  className={`relative px-3.5 py-2 rounded-lg text-[12px] font-label-badge font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'text-on-primary-container'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="castFilterPill"
-                      className="absolute inset-0 bg-primary-container rounded-lg shadow-sm"
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10">{filter.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenStudio}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container border border-white/[0.08] hover:border-primary-container text-[12px] font-headline-md font-bold tracking-wide transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <span className="material-symbols-outlined text-[16px]">photo_camera</span>
-            <span>Edit Foto &amp; Profil</span>
-          </button>
+        {/* Filter Segmented Control */}
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-surface-container border border-white/[0.06] rounded-xl self-start md:self-auto">
+          {FILTERS.map((filter) => {
+            const isActive = activeFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                onClick={() => setActiveFilter(filter.id)}
+                className={`relative px-3.5 py-2 rounded-lg text-[12px] font-label-badge font-semibold tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'text-on-primary-container'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="castFilterPill"
+                    className="absolute inset-0 bg-primary-container rounded-lg shadow-sm"
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">{filter.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -324,20 +309,6 @@ export function CastSection({
                       </div>
                     </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/20 to-transparent pointer-events-none" />
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEditMember(member);
-                      }}
-                      aria-label={`Edit foto dan profil ${member.name}`}
-                      title={`Edit foto & profil ${member.name}`}
-                      className="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-lowest/80 hover:bg-primary-container text-on-surface hover:text-on-primary-container border border-white/10 hover:border-primary-container backdrop-blur-md text-[11px] font-semibold transition-all cursor-pointer opacity-95 sm:opacity-80 group-hover:opacity-100"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">edit</span>
-                      <span>Edit</span>
-                    </button>
 
                     <div className="absolute bottom-3 left-3.5 right-3.5">
                       <h3 className="font-headline-md text-[20px] sm:text-[22px] leading-tight text-on-surface font-bold">

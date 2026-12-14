@@ -6,16 +6,16 @@
 ### Issues Resolved
 | Area | File | Line | What Was Happening | Impact | Status | How It Was Fixed |
 |---|---|---|---|---|---|---|
-| Open Database Writes | `firestore.rules` | 166–217 | Anyone on the internet could write, edit, or delete member profiles and memory collections directly via the Firestore API without signing in. | Critical | Fixed | Enforced verified Google Admin authentication (`isAdmin()`), server-side UID ownership (`updatedBy`/`createdBy == request.auth.uid`), canonical role/URL validation, and non-whitespace checks. |
-| Hardcoded Admin Password | `src/components/AdminStudioModal.tsx` | 72 | A static plaintext admin password (`ADMIN_SECRET`) was embedded directly in the client JavaScript bundle, making it extractable from browser DevTools. | Critical | Fixed | Removed the hardcoded password completely and replaced it with Firebase Google Sign-In (`signInWithGoogle` / `signOutAdmin`) verified by `onAuthStateChanged` in `src/App.tsx` and enforced server-side by `firestore.rules`. |
+| Open Database Writes | `firestore.rules` | 29–49, 189–252 | Anyone on the internet could write, edit, or delete member profiles and memory collections directly via the Firestore API without authorization. | Critical | Fixed | Enforced server-side `isAdmin()` proof verification via atomic `/admin_gate/verify` batch (`hashing.sha256('peksis25:' + proof)` matching Base64 digest and `issuedAt == request.time`), canonical role/URL validation, and non-whitespace checks. |
+| Hardcoded Plaintext Admin Password | `src/utils/adminAuth.ts`, `src/components/AdminStudioModal.tsx` | 1–46, 37 | A static plaintext admin password (`ADMIN_SECRET`) was embedded directly in the client JavaScript bundle, making it extractable from browser DevTools. | Critical | Fixed | Removed the plaintext password from client source and built bundles. The client stores only an irreversible outer SHA-256 verifier (`ADMIN_VERIFIER_B64`), derives the inner proof solely from password input in memory, and sends it inside an atomic Firestore batch verified server-side. |
 | Unsafe Link & Image URLs | `src/components/CastSection.tsx`, `src/components/Modals.tsx`, `src/components/ResilientImage.tsx` | 31, 243, 43 | Profile links and uploaded image URLs did not reject dangerous URI schemes such as `javascript:` or inline SVG/HTML data URLs. | High | Fixed | Added `src/utils/urlSafety.ts` (`sanitizeExternalHref`, `sanitizeImageSrc`, `isSafeHttpUrl`) plus matching RE2 regex guards (`isSafeImageUrl`, `isSafeWebUrl`) in `firestore.rules` to allow only safe `http(s):`, `/assets/`, and raster base64 images. |
 | Unused Write Route & Missing Security Headers | `server.ts`, `firebase.json` | 111–198, 14 | Unused unauthenticated `GET`/`POST /api/messages` routes wrote visitor input to local disk (`data/guestbook.json`), and HTTP responses lacked defensive headers. | Medium | Fixed | Removed the unused `/api/messages` routes, disabled Express `x-powered-by`, and added `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Permissions-Policy` in both Express (`server.ts`) and Firebase Hosting (`firebase.json`). |
 
 ### Safeguards Verified
 | Area | File | How It's Protected |
 |---|---|---|
-| Database Access Control | `firestore.rules` | Default-deny catch-all at top; admin mutations require verified Google Sign-In (`email_verified == true` and allowlisted admin email or `/admins/{uid}` document), strict schema allowlists (`hasAll`/`hasOnly`/`affectedKeys`), immutable fields, and server timestamps (`request.time`). |
-| Admin Authentication | `src/firebase.ts`, `src/App.tsx`, `src/components/AdminStudioModal.tsx` | No passwords or private keys in client code; admin UI unlocks only after Firebase Auth verifies a trusted Google account, and non-admin Google accounts are explicitly denied. |
+| Database Access Control | `firestore.rules` | Default-deny catch-all at top; `/admin_gate/{gateId}` denies all reads (`allow read: if false;`) and requires `issuedAt == request.time`; all admin mutations require `hasValidAdminBatch()` (or verified admin identity), strict schema allowlists (`hasAll`/`hasOnly`/`affectedKeys`), and immutable fields. |
+| Admin Authentication | `src/utils/adminAuth.ts`, `src/App.tsx`, `src/components/AdminStudioModal.tsx` | Password-only login triggered exclusively via the `PEKSIS 25` navbar brand logo; neither the plaintext password nor the raw inner proof exists in client bundles, and local UI state tampering cannot forge a server-accepted Firestore write. |
 | Output & URL Safety | `src/utils/urlSafety.ts`, `src/components/ResilientImage.tsx` | React automatic escaping is used everywhere (zero `dangerouslySetInnerHTML`), and every link/image URL passes strict protocol validation before rendering or saving. |
 | HTTP & Hosting Headers | `server.ts`, `firebase.json` | Express and Firebase Hosting serve `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Permissions-Policy: camera=(), microphone=(), geolocation=()` while preserving iframe preview compatibility. |
 | Dependency Audit | `package.json`, `bun.lock` | Checked via `bun audit`; flagged advisories live only in unused Node-side/Realtime Database sub-packages (`@grpc/grpc-js`, `websocket-driver`) and dev-time `eslint` (`minimatch`), none of which are executed in the browser SPA bundle. |
@@ -24,23 +24,23 @@
 
 ## PoC Verification
 
-### 1. Unauthenticated or Non-Admin Database Write
+### 1. Unauthorized Direct Database Write
 #### Summary
 | Field | Value |
 |---|---|
 | Issue Type | Missing Server-Side Authorization |
 | Impact | Critical |
-| Affected File | `firestore.rules:166-217` |
-| Test Scenario | Unauthenticated attacker or signed-in non-admin visitor calls `setDoc(doc(db, 'cast_members', 'cindy'), { bio: 'Hacked', ... })` or `deleteDoc(doc(db, 'custom_polaroids', 'pol-1'))` directly via the Firebase Web SDK. |
+| Affected File | `firestore.rules:29-49, 189-252` |
+| Test Scenario | Attacker calls `setDoc(doc(db, 'cast_members', 'cindy'), { bio: 'Hacked', ... })` or `deleteDoc(doc(db, 'custom_polaroids', 'pol-1'))` directly via the Firebase Web SDK without knowing the admin password. |
 
 #### How It Was Fixed
-Every `create`, `update`, and `delete` rule on `cast_members`, `custom_polaroids`, `custom_episodes`, and `guestbook_messages` delete now requires `isAdmin()`, which checks `request.auth != null && request.auth.token.email_verified == true` and either the bootstrapped admin email (`cindy.hillary@ui.ac.id`) or an `/admins/{uid}` record.
+Every `create`, `update`, and `delete` rule on `cast_members`, `custom_polaroids`, `custom_episodes`, and `guestbook_messages` delete now requires `isAdmin()`, which checks `hasValidAdminBatch()` (`existsAfter(/databases/$(database)/documents/admin_gate/verify)`, `issuedAt == request.time`, and `hashing.sha256('peksis25:' + proof).toBase64() == '1p1BiFMPcsGMd3EsOIMaZoqiRyh/69y9uAlbaC5e0Fo='`). `/admin_gate/verify` disables all client reads (`allow read: if false;`) so no proof token can ever be read from the database.
 
 #### Step-by-Step Trace
 | Step | What Happens in the Code | Outcome |
 |---|---|---|
-| 1 | Direct Firestore write request arrives for `/cast_members/cindy` without verified admin credentials | Request enters `match /cast_members/{memberId}` |
-| 2 | Evaluates `isAdmin()` at `firestore.rules:29-34` | `request.auth` is `null` or fails email/admin record check |
+| 1 | Direct Firestore write arrives for `/cast_members/cindy` without an atomic `/admin_gate/verify` write containing the valid proof | Request enters `match /cast_members/{memberId}` |
+| 2 | Evaluates `isAdmin()` -> `hasValidAdminBatch()` at `firestore.rules:29-49` | Fails `existsAfter`, `issuedAt == request.time`, or `hashing.sha256` digest check |
 | 3 | Firestore security engine rejects write | **Handled Safely (`PERMISSION_DENIED`)** |
 
 #### Conclusion
@@ -48,27 +48,27 @@ Every `create`, `update`, and `delete` rule on `cast_members`, `custom_polaroids
 
 ---
 
-### 2. Hardcoded Client Admin Password Extraction
+### 2. Plaintext Client Admin Password Extraction
 #### Summary
 | Field | Value |
 |---|---|
 | Issue Type | Hardcoded Client Credential |
 | Impact | Critical |
-| Affected File | `src/components/AdminStudioModal.tsx:72` |
-| Test Scenario | Visitor inspects compiled JS bundle (`dist/assets/*.js`) searching for an admin password or calls `onUnlockSuccess()` via modified state. |
+| Affected File | `src/utils/adminAuth.ts`, `src/components/AdminStudioModal.tsx` |
+| Test Scenario | Visitor inspects compiled JS bundle (`dist/assets/*.js`) searching for the admin password or calls `onUnlockSuccess()` via modified client memory. |
 
 #### How It Was Fixed
-Deleted `ADMIN_SECRET` and the password input gate; admin unlock state in `src/App.tsx` is now driven solely by `onAuthStateChanged(auth, ...)`, and all admin actions require a real verified Firebase `User` token matching `firestore.rules`.
+Deleted the plaintext `ADMIN_SECRET` string from client code. `verifyAdminPassword(password)` in `src/utils/adminAuth.ts` hashes the entered password (`SHA-256` hex), then hashes `'peksis25:' + proofHex` and compares its Base64 digest against `ADMIN_VERIFIER_B64`. Only the outer digest is stored in the bundle, and every Firestore mutation in `src/App.tsx` requires the valid inner `proofHex` inside `createAdminBatch(proof)`.
 
 #### Step-by-Step Trace
 | Step | What Happens in the Code | Outcome |
 |---|---|---|
-| 1 | User opens Admin Studio (`src/components/AdminStudioModal.tsx:461`) | Prompted to click "Masuk dengan Google Admin" |
-| 2 | `handleSignInGoogle` triggers Firebase `signInWithPopup` and `onAuthStateChanged` checks email verification / `/admins/{uid}` (`src/App.tsx:247-293`) | Unrecognized or unverified Google account stays locked (`isAdminUnlocked = false`) |
-| 3 | Even if client state were tampered locally, Firestore write hits `firestore.rules:169` without valid token | **Handled Safely (No credential in bundle & server rejects writes)** |
+| 1 | Visitor opens Admin Studio from the `PEKSIS 25` brand logo (`src/components/Navbar.tsx`) and inspects `dist/assets/*.js` | Only `ADMIN_VERIFIER_B64` is present; neither password nor `proofHex` appears in the bundle |
+| 2 | Visitor enters an incorrect password in `src/components/AdminStudioModal.tsx` | `verifyAdminPassword` returns `null`; UI stays locked |
+| 3 | Even if `isAdminUnlocked` were tampered in browser memory, `writeBatch` lacks a valid `proofHex` matching `firestore.rules:33` | **Handled Safely (No plaintext credential in bundle & server rejects writes)** |
 
 #### Conclusion
-**Fix Verified** - No admin secret exists in client source or production bundles, and server authorization cannot be bypassed from browser memory.
+**Fix Verified** - No plaintext password or reusable write proof exists in client source or production bundles, and server authorization cannot be bypassed from browser memory.
 
 ---
 

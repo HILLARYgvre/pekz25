@@ -70,7 +70,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Verified Firebase Auth UID of the admin who updated the profile."
+          "description": "Verified admin UID or admin-studio identifier."
         }
       },
       "required": [
@@ -278,6 +278,27 @@
       "required": [
         "grantedAt"
       ]
+    },
+    "AdminGate": {
+      "title": "AdminGate",
+      "description": "Write-only atomic verification record holding hashed admin proof and server timestamp.",
+      "type": "object",
+      "properties": {
+        "tokenHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "tokenHash",
+        "issuedAt"
+      ]
     }
   },
   "firestore": {
@@ -300,6 +321,10 @@
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Admin UID allowlist."
+    },
+    "/admin_gate/{gateId}": {
+      "schema": { "$ref": "#/entities/AdminGate" },
+      "description": "Write-only atomic admin batch verification document (read forbidden)."
     }
   }
 }
