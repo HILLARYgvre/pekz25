@@ -70,7 +70,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Studio actor identifier."
+          "description": "Verified Firebase Auth UID of the admin who updated the profile."
         }
       },
       "required": [

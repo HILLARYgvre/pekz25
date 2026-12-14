@@ -10,6 +10,7 @@ import {
   getObjectPositionClass,
   getOriginClass,
 } from '../utils/imageLayout';
+import { sanitizeExternalHref } from '../utils/urlSafety';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,16 +29,6 @@ const FILTERS: { id: 'all' | CastCategory; label: string }[] = [
   { id: 'doi', label: 'Doi' },
 ];
 
-function formatExternalUrl(url: string, fallbackBase?: string): string {
-  const trimmed = url.trim();
-  if (!trimmed) return fallbackBase || '#';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (trimmed.startsWith('@')) {
-    return `https://instagram.com/${trimmed.slice(1)}`;
-  }
-  if (trimmed.includes('.')) return `https://${trimmed}`;
-  return fallbackBase ? `${fallbackBase}${trimmed}` : `https://${trimmed}`;
-}
 
 function InstagramLogo({ className = 'w-3.5 h-3.5' }: { className?: string }) {
   return (
@@ -274,7 +265,7 @@ export function CastSection({
       >
         <AnimatePresence mode="popLayout">
           {filteredCast.map((member) => {
-            const igHref = formatExternalUrl(
+            const igHref = sanitizeExternalHref(
               member.instagramUrl || member.handle,
               'https://instagram.com/'
             );
@@ -285,7 +276,7 @@ export function CastSection({
               : `@${member.name.toLowerCase()}`;
             const hasLinkedin = member.linkedinUrl.trim().length > 0;
             const linkedinHref = hasLinkedin
-              ? formatExternalUrl(member.linkedinUrl, 'https://linkedin.com/in/')
+              ? sanitizeExternalHref(member.linkedinUrl, 'https://linkedin.com/in/')
               : '';
 
             const posClass = getObjectPositionClass(member.imagePosX, member.imagePosY);

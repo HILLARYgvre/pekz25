@@ -53,6 +53,20 @@ service cloud.firestore {
       return '/assets/aistudio/PHOTO-2026-11-14-21-06-28_4a6cc80b.jpg';
     }
 
+    function isSafeImageUrl(url) {
+      return url is string && url.size() >= 1 && url.size() <= 550000
+        && (
+          url.matches('^https?://[^\\s]+$')
+          || (url.matches('^/assets/[a-zA-Z0-9_\\-./]+$') && !url.matches('.*\\.\\..*'))
+          || url.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isSafeWebUrl(url) {
+      return url is string && url.size() >= 1 && url.size() <= 240
+        && url.matches('^https?://[^\\s]+$');
+    }
+
     function isValidCastMemberOverride(data, memberId) {
       return data.keys().hasAll([
           'memberId', 'role', 'bio', 'imageUrl', 'handle',
@@ -68,16 +82,16 @@ service cloud.firestore {
         && isValidMemberId(memberId)
         && data.role is string && isCanonicalRole(memberId, data.role)
         && data.bio is string && data.bio.size() >= 1 && data.bio.size() <= 280
-        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 550000
+        && isSafeImageUrl(data.imageUrl)
         && (memberId != 'cindy' || data.imageUrl == cindyLockedImageUrl())
         && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40
-        && data.instagramUrl is string && data.instagramUrl.size() >= 1 && data.instagramUrl.size() <= 240
-        && data.linkedinUrl is string && data.linkedinUrl.size() <= 240
+        && isSafeWebUrl(data.instagramUrl)
+        && (data.linkedinUrl == '' || isSafeWebUrl(data.linkedinUrl))
         && (!('imagePosX' in data) || (data.imagePosX is int && data.imagePosX >= 0 && data.imagePosX <= 100))
         && (!('imagePosY' in data) || (data.imagePosY is int && data.imagePosY >= 0 && data.imagePosY <= 100))
         && (!('imageZoom' in data) || (data.imageZoom is int && data.imageZoom >= 100 && data.imageZoom <= 170))
         && data.updatedAt is timestamp && data.updatedAt == request.time
-        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
     }
 
     function isValidCustomPolaroid(data) {
@@ -93,7 +107,7 @@ service cloud.firestore {
         && data.date is string && data.date.size() >= 1 && data.date.size() <= 32
         && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 160
         && data.location is string && data.location.size() >= 1 && data.location.size() <= 80
-        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 550000
+        && isSafeImageUrl(data.imageUrl)
         && data.story is string && data.story.size() >= 1 && data.story.size() <= 600
         && data.taggedIds is list && data.taggedIds.size() <= 16
         && (data.taggedIds.size() == 0 || data.taggedIds[0] is string)
@@ -119,7 +133,7 @@ service cloud.firestore {
         && data.synopsis is string && data.synopsis.size() >= 1 && data.synopsis.size() <= 240
         && data.location is string && data.location.size() >= 1 && data.location.size() <= 80
         && data.duration is string && data.duration.size() >= 1 && data.duration.size() <= 16
-        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 550000
+        && isSafeImageUrl(data.imageUrl)
         && data.directorNote is string && data.directorNote.size() >= 1 && data.directorNote.size() <= 600
         && data.castNames is list && data.castNames.size() <= 16
         && (data.castNames.size() == 0 || data.castNames[0] is string)
@@ -131,7 +145,9 @@ service cloud.firestore {
       return data.keys().hasAll(['author', 'text', 'dateKey', 'visitorId', 'createdAt'])
         && data.keys().hasOnly(['author', 'text', 'dateKey', 'visitorId', 'createdAt'])
         && data.author is string && data.author.size() >= 1 && data.author.size() <= 28
+        && data.author.matches('.*\\S.*')
         && data.text is string && data.text.size() >= 2 && data.text.size() <= 140
+        && data.text.matches('.*\\S.*')
         && data.dateKey is string && data.dateKey.size() == 10
         && data.dateKey.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
         && data.visitorId is string && data.visitorId.size() >= 6 && data.visitorId.size() <= 64
@@ -150,47 +166,54 @@ service cloud.firestore {
     match /cast_members/{memberId} {
       allow get: if isValidId(memberId);
       allow list: if true;
-      allow create: if isValidId(memberId) && isValidCastMemberOverride(incoming(), memberId);
-      allow update: if isValidId(memberId)
+      allow create: if isAdmin() && isValidId(memberId) && isValidCastMemberOverride(incoming(), memberId);
+      allow update: if isAdmin()
+        && isValidId(memberId)
         && isValidCastMemberOverride(incoming(), memberId)
         && incoming().memberId == existing().memberId
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'role', 'bio', 'imageUrl', 'handle', 'instagramUrl', 'linkedinUrl',
           'imagePosX', 'imagePosY', 'imageZoom', 'updatedAt', 'updatedBy'
         ]);
-      allow delete: if isValidId(memberId) && isValidMemberId(memberId);
+      allow delete: if isAdmin() && isValidId(memberId) && isValidMemberId(memberId);
     }
 
     match /custom_polaroids/{polaroidId} {
       allow get: if isValidId(polaroidId);
       allow list: if true;
-      allow create: if isValidId(polaroidId)
+      allow create: if isAdmin()
+        && isValidId(polaroidId)
         && isValidCustomPolaroid(incoming())
+        && incoming().createdBy == request.auth.uid
         && incoming().createdAt == request.time;
-      allow update: if isValidId(polaroidId)
+      allow update: if isAdmin()
+        && isValidId(polaroidId)
         && isValidCustomPolaroid(incoming())
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'date', 'caption', 'location', 'imageUrl', 'story', 'taggedIds'
         ]);
-      allow delete: if isValidId(polaroidId);
+      allow delete: if isAdmin() && isValidId(polaroidId);
     }
 
     match /custom_episodes/{episodeId} {
       allow get: if isValidId(episodeId);
       allow list: if true;
-      allow create: if isValidId(episodeId)
+      allow create: if isAdmin()
+        && isValidId(episodeId)
         && isValidCustomEpisode(incoming())
+        && incoming().createdBy == request.auth.uid
         && incoming().createdAt == request.time;
-      allow update: if isValidId(episodeId)
+      allow update: if isAdmin()
+        && isValidId(episodeId)
         && isValidCustomEpisode(incoming())
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'code', 'year', 'dateLocation', 'title', 'synopsis', 'location', 'duration', 'imageUrl', 'directorNote', 'castNames'
         ]);
-      allow delete: if isValidId(episodeId);
+      allow delete: if isAdmin() && isValidId(episodeId);
     }
 
     match /guestbook_messages/{entryId} {

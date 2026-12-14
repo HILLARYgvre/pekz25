@@ -17,11 +17,15 @@ import {
 } from '../utils/imageLayout';
 import { PersisLogo } from './PersisLogo';
 import { ResilientImage } from './ResilientImage';
+import { isSafeHttpUrl, sanitizeExternalHref, sanitizeImageSrc } from '../utils/urlSafety';
 
 interface AdminStudioModalProps {
   isUnlocked: boolean;
-  onUnlockSuccess: () => void;
-  onLock: () => void;
+  authEmail: string | null;
+  authError: string;
+  isAuthPending: boolean;
+  onSignInGoogle: () => Promise<void>;
+  onSignOutGoogle: () => Promise<void>;
   onClose: () => void;
   isSavingCloud: boolean;
   members: CastMember[];
@@ -69,25 +73,26 @@ interface AdminStudioModalProps {
   initialMemberId?: string;
 }
 
-const ADMIN_SECRET = 'cindycantikanjir';
+function hasExplicitDangerousScheme(raw: string): boolean {
+  const trimmed = raw.trim();
+  return /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) && !isSafeHttpUrl(trimmed);
+}
 
 function normalizeInstagramUrl(handleOrUrl: string, currentUrl: string): string {
   const rawUrl = currentUrl.trim();
   if (rawUrl) {
-    if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
-    if (rawUrl.includes('.')) return `https://${rawUrl}`;
-    return `https://instagram.com/${rawUrl.replace(/^@/, '')}`;
+    return sanitizeExternalHref(rawUrl, 'https://instagram.com/');
   }
   const cleanHandle = handleOrUrl.trim().replace(/^@/, '');
-  return cleanHandle ? `https://instagram.com/${cleanHandle}` : 'https://instagram.com/';
+  return cleanHandle
+    ? `https://instagram.com/${encodeURIComponent(cleanHandle)}`
+    : 'https://instagram.com/';
 }
 
 function normalizeLinkedinUrl(url: string): string {
   const raw = url.trim();
   if (!raw) return '';
-  if (/^https?:\/\//i.test(raw)) return raw;
-  if (raw.includes('.')) return `https://${raw}`;
-  return `https://linkedin.com/in/${raw.replace(/^@/, '')}`;
+  return sanitizeExternalHref(raw, 'https://linkedin.com/in/');
 }
 
 const FOCAL_PRESETS: { label: string; x: number; y: number }[] = [
@@ -104,8 +109,11 @@ const FOCAL_PRESETS: { label: string; x: number; y: number }[] = [
 
 export function AdminStudioModal({
   isUnlocked,
-  onUnlockSuccess,
-  onLock,
+  authEmail,
+  authError,
+  isAuthPending,
+  onSignInGoogle,
+  onSignOutGoogle,
   onClose,
   isSavingCloud,
   members,
@@ -121,9 +129,6 @@ export function AdminStudioModal({
   initialTab = 'profile',
   initialMemberId,
 }: AdminStudioModalProps) {
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [errorShake, setErrorShake] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [activeTab, setActiveTab] = useState<'profile' | 'memory' | 'manage'>(initialTab);
   const [manageFilter, setManageFilter] = useState<'all' | 'episode' | 'polaroid'>('all');
@@ -238,18 +243,6 @@ export function AdminStudioModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password.trim() === ADMIN_SECRET) {
-      setErrorMsg('');
-      setPassword('');
-      onUnlockSuccess();
-    } else {
-      setErrorMsg('Password salah, coba periksa lagi.');
-      setErrorShake(true);
-      setTimeout(() => setErrorShake(false), 500);
-    }
-  };
 
   const handleProfileImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (isCindySelected) return;
@@ -295,12 +288,29 @@ export function AdminStudioModal({
     if (isSavingCloud) return;
     setErrorMsg('');
 
-    const nextImageUrl = isCindySelected
+    const candidateImageUrl = isCindySelected
       ? activeMember.imageUrl
       : editImageUrl.trim() || activeMember.imageUrl;
 
+    const nextImageUrl = isCindySelected
+      ? activeMember.imageUrl
+      : sanitizeImageSrc(candidateImageUrl);
+
+    if (!nextImageUrl) {
+      setErrorMsg('URL foto tidak valid atau tidak aman. Gunakan upload gambar atau link https://.');
+      return;
+    }
+
     if (!isCindySelected && nextImageUrl.length > 540_000) {
       setErrorMsg('Ukuran foto/URL terlalu besar. Upload ulang foto yang lebih kecil.');
+      return;
+    }
+
+    if (
+      hasExplicitDangerousScheme(editInstagramUrl) ||
+      (editLinkedinUrl.trim() && hasExplicitDangerousScheme(editLinkedinUrl))
+    ) {
+      setErrorMsg('Link Instagram atau LinkedIn harus memakai protokol https:// yang valid.');
       return;
     }
 
@@ -328,7 +338,7 @@ export function AdminStudioModal({
         showSuccessNote(`Perubahan profil ${activeMember.name} berhasil disimpan.`);
       }
     } catch {
-      setErrorMsg('Gagal menyimpan ke server. Periksa koneksi atau ukuran foto lalu coba lagi.');
+      setErrorMsg('Gagal menyimpan ke server. Periksa koneksi atau status login admin lalu coba lagi.');
     }
   };
 
@@ -402,7 +412,13 @@ export function AdminStudioModal({
       return;
     }
 
-    if (memImageUrl.trim().length > 540_000) {
+    const safeMemImageUrl = sanitizeImageSrc(memImageUrl);
+    if (!safeMemImageUrl) {
+      setErrorMsg('URL foto tidak valid atau tidak aman. Gunakan upload gambar atau link https://.');
+      return;
+    }
+
+    if (safeMemImageUrl.length > 540_000) {
       setErrorMsg('Ukuran foto/URL terlalu besar. Upload ulang foto yang lebih kecil.');
       return;
     }
@@ -413,7 +429,7 @@ export function AdminStudioModal({
       location: memLocation.trim() || 'Manado, ID',
       caption: memCaption.trim() || memTitle.trim(),
       story: memStory.trim() || memCaption.trim() || memTitle.trim(),
-      imageUrl: memImageUrl.trim(),
+      imageUrl: safeMemImageUrl,
       taggedIds: memTaggedIds,
     };
 
@@ -459,14 +475,10 @@ export function AdminStudioModal({
       aria-label="Kanal Admin Peksis 25"
     >
       {!isUnlocked ? (
-        /* PASSWORD-ONLY GATE */
+        /* VERIFIED GOOGLE ADMIN GATE (ENFORCED BY FIREBASE AUTH & FIRESTORE RULES) */
         <motion.div
           initial={{ scale: 0.92, y: 20, opacity: 0 }}
-          animate={
-            errorShake
-              ? { x: [-10, 10, -8, 8, -4, 4, 0], scale: 1, y: 0, opacity: 1 }
-              : { x: 0, scale: 1, y: 0, opacity: 1 }
-          }
+          animate={{ scale: 1, y: 0, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 360, damping: 24 }}
           className="relative w-full max-w-md bg-surface-container rounded-2xl border border-white/[0.08] shadow-[0_24px_80px_rgba(0,0,0,0.65)] p-6 sm:p-8"
           onClick={(e) => e.stopPropagation()}
@@ -486,61 +498,61 @@ export function AdminStudioModal({
               Kanal Admin
             </h2>
             <p className="text-[13px] text-on-surface-variant leading-relaxed">
-              Masukkan password untuk mengelola profil anggota &amp; menambah memories Peksis 25.
+              Masuk dengan akun Google Admin terverifikasi untuk mengubah profil &amp; mengelola memories Peksis 25.
             </p>
           </div>
 
-          <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-4">
-            <div className="relative">
-              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary text-[20px]">
-                key
-              </span>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                autoFocus
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (errorMsg) setErrorMsg('');
-                }}
-                placeholder="Masukkan password admin..."
-                className="w-full pl-11 pr-11 py-3 rounded-xl bg-surface-container-lowest border border-white/[0.1] focus:border-primary-container text-on-surface placeholder:text-on-surface-variant/50 text-[14px] focus:outline-none transition-colors"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[20px]">
-                  {showPassword ? 'visibility_off' : 'visibility'}
-                </span>
-              </button>
-            </div>
+          <div className="flex flex-col gap-3.5">
+            {authEmail && (
+              <div className="px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] text-[12px] text-on-surface-variant flex items-center justify-between gap-2">
+                <span className="truncate">Akun aktif: <strong className="text-on-surface">{authEmail}</strong></span>
+                <button
+                  type="button"
+                  disabled={isAuthPending}
+                  onClick={() => void onSignOutGoogle()}
+                  className="text-primary hover:underline font-semibold shrink-0 cursor-pointer"
+                >
+                  Keluar
+                </button>
+              </div>
+            )}
 
-            {errorMsg && (
+            {authError && (
               <motion.p
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-[12px] text-error font-medium flex items-center gap-1.5"
+                className="px-3.5 py-2.5 rounded-xl bg-error-container/30 border border-error/30 text-[12px] text-error font-medium flex items-start gap-2"
               >
-                <span className="material-symbols-outlined text-[16px]">error</span>
-                {errorMsg}
+                <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">gpp_maybe</span>
+                <span>{authError}</span>
               </motion.p>
             )}
 
             <motion.button
               whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.98 }}
-              type="submit"
-              className="w-full py-3 rounded-xl bg-primary-container hover:bg-tertiary-container text-on-primary-container font-headline-md text-[14px] font-bold uppercase tracking-wider shadow-[0_8px_24px_rgba(229,9,20,0.35)] transition-colors cursor-pointer"
+              type="button"
+              disabled={isAuthPending}
+              onClick={() => void onSignInGoogle()}
+              className="w-full py-3.5 px-4 rounded-xl bg-primary-container hover:bg-tertiary-container disabled:opacity-60 text-on-primary-container font-headline-md text-[14px] font-bold uppercase tracking-wider shadow-[0_8px_24px_rgba(229,9,20,0.35)] transition-colors cursor-pointer flex items-center justify-center gap-2.5"
             >
-              Masuk Admin
+              <span className="material-symbols-outlined text-[19px]">verified_user</span>
+              <span>
+                {isAuthPending
+                  ? 'Memverifikasi Akun...'
+                  : authEmail
+                    ? 'Ganti Akun Google Admin'
+                    : 'Masuk dengan Google Admin'}
+              </span>
             </motion.button>
-          </form>
+
+            <p className="text-[11px] text-on-surface-variant/75 text-center leading-relaxed">
+              Dilindungi Firebase Auth &amp; Firestore Security Rules — akun non-admin otomatis ditolak oleh server.
+            </p>
+          </div>
         </motion.div>
       ) : (
-        /* UNLOCKED USER-FRIENDLY ADMIN DASHBOARD — 2 CLEAN TABS (PROFIL & MEMORIES) */
+        /* UNLOCKED VERIFIED ADMIN DASHBOARD */
         <motion.div
           initial={{ scale: 0.95, y: 18, opacity: 0 }}
           animate={{ scale: 1, y: 0, opacity: 1 }}
@@ -553,12 +565,13 @@ export function AdminStudioModal({
             <div className="flex items-center gap-3 min-w-0">
               <PersisLogo size="sm" />
               <div className="h-5 w-px bg-white/10 hidden sm:block" />
-              <div className="hidden sm:flex flex-col">
-                <span className="text-[13px] font-headline-md font-bold text-on-surface leading-tight">
+              <div className="flex flex-col min-w-0">
+                <span className="text-[13px] font-headline-md font-bold text-on-surface leading-tight truncate">
                   Kanal Admin Peksis 25
                 </span>
-                <span className="text-[11px] text-on-surface-variant">
-                  Edit profil anggota &amp; kelola foto memories
+                <span className="text-[11px] text-[#46D369] truncate flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[13px]">verified_user</span>
+                  <span className="truncate">Tersambung ke Firebase Cloud ({authEmail})</span>
                 </span>
               </div>
             </div>
@@ -566,11 +579,12 @@ export function AdminStudioModal({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={onLock}
+                disabled={isAuthPending}
+                onClick={() => void onSignOutGoogle()}
                 className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]">lock</span>
-                <span>Kunci</span>
+                <span className="material-symbols-outlined text-[16px]">logout</span>
+                <span>Keluar Google</span>
               </button>
               <button
                 type="button"

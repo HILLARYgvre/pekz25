@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { sanitizeImageSrc } from '../utils/urlSafety';
 
 interface ResilientImageProps {
   src: string;
@@ -16,12 +17,13 @@ export function ResilientImage({
   eager = false,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+  const safeSrc = sanitizeImageSrc(src);
 
   useEffect(() => {
     setHasError(false);
-  }, [src]);
+  }, [safeSrc]);
 
-  if (!src || hasError) {
+  if (!safeSrc || hasError) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-lowest text-on-surface-variant p-4 text-center ${className}`}
@@ -40,7 +42,7 @@ export function ResilientImage({
 
   return (
     <img
-      src={src}
+      src={safeSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading={eager ? 'eager' : 'lazy'}

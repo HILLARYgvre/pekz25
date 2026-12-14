@@ -17,7 +17,15 @@ import {
   updateDoc,
   type Timestamp,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from './firebase';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  auth,
+  db,
+  handleFirestoreError,
+  OperationType,
+  signInWithGoogle,
+  signOutAdmin,
+} from './firebase';
 import {
   CAST_MEMBERS,
   EPISODES,
@@ -29,6 +37,7 @@ import {
 } from './data/squadData';
 import { ambientAudio } from './utils/audio';
 import { snapPos, snapZoom } from './utils/imageLayout';
+import { sanitizeExternalHref, sanitizeImageSrc } from './utils/urlSafety';
 import { Navbar, type NavSectionId } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { PolaroidMarquee } from './components/PolaroidMarquee';
@@ -110,11 +119,14 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [myListOpen, setMyListOpen] = useState(false);
 
-  // Admin Gate & Studio state (Password-only access)
+  // Admin Gate & Studio state (Firebase Google Auth + Firestore Rules verified)
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState<'profile' | 'memory' | 'manage'>('profile');
   const [adminInitialMemberId, setAdminInitialMemberId] = useState<string | undefined>(undefined);
+  const [authUser, setAuthUser] = useState<User | null>(null);
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
+  const [isAuthPending, setIsAuthPending] = useState(true);
+  const [adminAuthError, setAdminAuthError] = useState('');
   const [isSavingCloud, setIsSavingCloud] = useState(false);
 
   // Dynamic squad members synced from Firestore `cast_members` overrides
@@ -230,6 +242,93 @@ export default function App() {
       lenis.start();
     }
   }, [anyModalOpen]);
+
+  // Verify Firebase Google Admin session
+  useEffect(() => {
+    let cancelled = false;
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      if (cancelled) return;
+      if (!user) {
+        setAuthUser(null);
+        setIsAdminUnlocked(false);
+        setAdminAuthError('');
+        setIsAuthPending(false);
+        return;
+      }
+
+      setAuthUser(user);
+      const email = (user.email || '').toLowerCase();
+      const isBootstrappedAdmin = user.emailVerified && email === 'cindy.hillary@ui.ac.id';
+      if (isBootstrappedAdmin) {
+        setIsAdminUnlocked(true);
+        setAdminAuthError('');
+        setIsAuthPending(false);
+        return;
+      }
+
+      try {
+        const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+        if (cancelled) return;
+        if (user.emailVerified && adminSnap.exists()) {
+          setIsAdminUnlocked(true);
+          setAdminAuthError('');
+        } else {
+          setIsAdminUnlocked(false);
+          setAdminAuthError(
+            `Akun ${user.email || 'Google'} tidak memiliki izin Admin Peksis 25.`
+          );
+        }
+      } catch {
+        if (!cancelled) {
+          setIsAdminUnlocked(false);
+          setAdminAuthError('Gagal memverifikasi status admin ke Firebase.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsAuthPending(false);
+        }
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      unsub();
+    };
+  }, []);
+
+  const handleSignInGoogle = async () => {
+    setAdminAuthError('');
+    setIsAuthPending(true);
+    try {
+      const user = await signInWithGoogle();
+      if (!user.emailVerified) {
+        setAdminAuthError('Email akun Google belum terverifikasi.');
+      }
+    } catch (error) {
+      const code = (error as { code?: string })?.code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setAdminAuthError('Login Google dibatalkan. Klik tombol masuk lagi untuk melanjutkan.');
+      } else if (code === 'auth/popup-blocked') {
+        setAdminAuthError('Popup login diblokir browser. Izinkan popup lalu coba lagi.');
+      } else {
+        setAdminAuthError('Gagal masuk dengan akun Google. Periksa koneksi lalu coba lagi.');
+      }
+      setIsAuthPending(false);
+    }
+  };
+
+  const handleSignOutGoogle = async () => {
+    setIsAuthPending(true);
+    try {
+      await signOutAdmin();
+      setIsAdminUnlocked(false);
+      setAdminAuthError('');
+      setAdminModalOpen(false);
+      showToast('Akun Admin keluar & Kanal Admin dikunci');
+    } finally {
+      setIsAuthPending(false);
+    }
+  };
 
   // Real-time Firestore listener: Cast Member profile overrides (Cindy's photo is permanently locked)
   useEffect(() => {
@@ -562,7 +661,13 @@ export default function App() {
     taggedIds: string[];
     target: 'polaroid' | 'gallery' | 'both';
   }): Promise<boolean> => {
-    if (!isAdminUnlocked) return false;
+    if (!isAdminUnlocked || !authUser) return false;
+
+    const cleanImageUrl = sanitizeImageSrc(clampString(payload.imageUrl, 550000));
+    if (!cleanImageUrl) {
+      showToast('URL foto tidak valid atau tidak aman.');
+      return false;
+    }
 
     const timestamp = Date.now();
     const cleanTitle = clampString(payload.title, 80) || 'Momen Baru';
@@ -570,7 +675,6 @@ export default function App() {
     const cleanLocation = clampString(payload.location, 80) || 'Manado, ID';
     const cleanCaption = clampString(payload.caption, 160) || cleanTitle;
     const cleanStory = clampString(payload.story, 600) || cleanCaption;
-    const cleanImageUrl = clampString(payload.imageUrl, 550000);
     const cleanTaggedIds = payload.taggedIds.slice(0, 16);
 
     const taggedNames = members
@@ -593,7 +697,7 @@ export default function App() {
             story: cleanStory,
             taggedIds: cleanTaggedIds,
             createdAt: serverTimestamp(),
-            createdBy: 'admin-studio',
+            createdBy: authUser.uid,
           });
         } catch (err) {
           showToast('Gagal menambahkan Polaroid');
@@ -621,7 +725,7 @@ export default function App() {
             directorNote: cleanStory,
             castNames: taggedNames.length > 0 ? taggedNames : ['Peksis 25 Squad'],
             createdAt: serverTimestamp(),
-            createdBy: 'admin-studio',
+            createdBy: authUser.uid,
           });
         } catch (err) {
           showToast('Gagal menambahkan momen ke Timeline');
@@ -637,11 +741,25 @@ export default function App() {
   };
 
   const handleUpdateMember = async (updated: CastMember): Promise<boolean> => {
-    if (!isAdminUnlocked) return false;
+    if (!isAdminUnlocked || !authUser) return false;
 
     const canonical = CAST_MEMBERS.find((m) => m.id === updated.id);
-    const lockedImageUrl =
+    const rawLockedImageUrl =
       updated.id === 'cindy' && canonical ? canonical.imageUrl : updated.imageUrl;
+    const safeImageUrl = sanitizeImageSrc(clampString(rawLockedImageUrl, 550000));
+    if (!safeImageUrl) {
+      showToast('URL foto tidak valid atau tidak aman.');
+      return false;
+    }
+
+    const safeInstagramUrl = sanitizeExternalHref(
+      clampString(updated.instagramUrl, 240),
+      'https://instagram.com/'
+    );
+    const safeLinkedinUrl = updated.linkedinUrl.trim()
+      ? sanitizeExternalHref(clampString(updated.linkedinUrl, 240), 'https://linkedin.com/in/')
+      : '';
+
     const lockedRole = canonical ? canonical.role : updated.role;
     const posX = snapPos(updated.imagePosX, snapPos(canonical?.imagePosX, 50));
     const posY = snapPos(updated.imagePosY, snapPos(canonical?.imagePosY, 0));
@@ -654,15 +772,15 @@ export default function App() {
         memberId: updated.id,
         role: clampString(lockedRole, 60) || 'Pekak',
         bio: clampString(updated.bio, 280) || 'PK & OSIS 2025.',
-        imageUrl: clampString(lockedImageUrl, 550000),
+        imageUrl: safeImageUrl,
         imagePosX: posX,
         imagePosY: posY,
         imageZoom: zoom,
         handle: clampString(updated.handle, 40) || `@${updated.id}`,
-        instagramUrl: clampString(updated.instagramUrl, 240) || 'https://instagram.com/',
-        linkedinUrl: clampString(updated.linkedinUrl, 240),
+        instagramUrl: safeInstagramUrl,
+        linkedinUrl: safeLinkedinUrl,
         updatedAt: serverTimestamp(),
-        updatedBy: 'admin-studio',
+        updatedBy: authUser.uid,
       });
       showToast(`Profil ${updated.name} berhasil disimpan!`);
       return true;
@@ -675,7 +793,7 @@ export default function App() {
   };
 
   const handleResetMember = async (memberId: string): Promise<void> => {
-    if (!isAdminUnlocked) return;
+    if (!isAdminUnlocked || !authUser) return;
     const original = CAST_MEMBERS.find((m) => m.id === memberId);
     if (!original) return;
 
@@ -693,7 +811,7 @@ export default function App() {
   };
 
   const handleDeleteCustomPolaroid = async (id: string): Promise<void> => {
-    if (!isAdminUnlocked) return;
+    if (!isAdminUnlocked || !authUser) return;
     const path = `custom_polaroids/${id}`;
     setIsSavingCloud(true);
     try {
@@ -708,7 +826,7 @@ export default function App() {
   };
 
   const handleDeleteCustomEpisode = async (id: string): Promise<void> => {
-    if (!isAdminUnlocked) return;
+    if (!isAdminUnlocked || !authUser) return;
     const path = `custom_episodes/${id}`;
     setIsSavingCloud(true);
     try {
@@ -734,14 +852,19 @@ export default function App() {
       taggedIds: string[];
     }
   ): Promise<boolean> => {
-    if (!isAdminUnlocked) return false;
+    if (!isAdminUnlocked || !authUser) return false;
+
+    const cleanImageUrl = sanitizeImageSrc(clampString(payload.imageUrl, 550000));
+    if (!cleanImageUrl) {
+      showToast('URL foto tidak valid atau tidak aman.');
+      return false;
+    }
 
     const cleanTitle = clampString(payload.title, 80) || 'Momen Baru';
     const cleanDate = clampString(payload.date.toUpperCase(), 32) || 'NOV 2026';
     const cleanLocation = clampString(payload.location, 80) || 'Manado, ID';
     const cleanCaption = clampString(payload.caption, 160) || cleanTitle;
     const cleanStory = clampString(payload.story, 600) || cleanCaption;
-    const cleanImageUrl = clampString(payload.imageUrl, 550000);
     const cleanTaggedIds = payload.taggedIds.slice(0, 16);
 
     const path = `custom_polaroids/${id}`;
@@ -778,7 +901,13 @@ export default function App() {
       taggedIds: string[];
     }
   ): Promise<boolean> => {
-    if (!isAdminUnlocked) return false;
+    if (!isAdminUnlocked || !authUser) return false;
+
+    const cleanImageUrl = sanitizeImageSrc(clampString(payload.imageUrl, 550000));
+    if (!cleanImageUrl) {
+      showToast('URL foto tidak valid atau tidak aman.');
+      return false;
+    }
 
     const existingEp = customEpisodes.find((e) => e.id === id);
     const cleanTitle = clampString(payload.title, 80) || 'Momen Baru';
@@ -786,7 +915,6 @@ export default function App() {
     const cleanLocation = clampString(payload.location, 80) || 'Manado, ID';
     const cleanCaption = clampString(payload.caption, 240) || cleanTitle;
     const cleanStory = clampString(payload.story, 600) || cleanCaption;
-    const cleanImageUrl = clampString(payload.imageUrl, 550000);
     const cleanTaggedIds = payload.taggedIds.slice(0, 16);
     const yearMatch = cleanDate.match(/\d{4}/);
     const rawYear = yearMatch ? yearMatch[0] : existingEp?.year || '2026';
@@ -899,18 +1027,14 @@ export default function App() {
         {adminModalOpen && (
           <AdminStudioModal
             isUnlocked={isAdminUnlocked}
+            authEmail={authUser?.email || null}
+            authError={adminAuthError}
+            isAuthPending={isAuthPending}
             initialTab={adminInitialTab}
             initialMemberId={adminInitialMemberId}
             isSavingCloud={isSavingCloud}
-            onUnlockSuccess={() => {
-              setIsAdminUnlocked(true);
-              showToast('Selamat datang di Kanal Admin Peksis 25!');
-            }}
-            onLock={() => {
-              setIsAdminUnlocked(false);
-              setAdminModalOpen(false);
-              showToast('Kanal Admin dikunci kembali');
-            }}
+            onSignInGoogle={handleSignInGoogle}
+            onSignOutGoogle={handleSignOutGoogle}
             onClose={() => setAdminModalOpen(false)}
             members={members}
             onUpdateMember={handleUpdateMember}

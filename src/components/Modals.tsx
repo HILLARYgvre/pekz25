@@ -12,6 +12,7 @@ import {
   getObjectPositionClass,
   getOriginClass,
 } from '../utils/imageLayout';
+import { sanitizeExternalHref } from '../utils/urlSafety';
 
 interface ModalBackdropProps {
   onClose: () => void;
@@ -240,16 +241,6 @@ export function TapePlayerModal({
   );
 }
 
-function formatExternalUrl(url: string, fallbackBase?: string): string {
-  const trimmed = url.trim();
-  if (!trimmed) return fallbackBase || '#';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (trimmed.startsWith('@')) {
-    return `https://instagram.com/${trimmed.slice(1)}`;
-  }
-  if (trimmed.includes('.')) return `https://${trimmed}`;
-  return fallbackBase ? `${fallbackBase}${trimmed}` : `https://${trimmed}`;
-}
 
 /* 3. CAST MEMBER DOSSIER MODAL */
 interface CastDossierModalProps {
@@ -265,7 +256,7 @@ export function CastDossierModal({
   onEditInStudio,
   onClose,
 }: CastDossierModalProps) {
-  const igHref = formatExternalUrl(
+  const igHref = sanitizeExternalHref(
     member.instagramUrl || member.handle,
     'https://instagram.com/'
   );
@@ -276,7 +267,7 @@ export function CastDossierModal({
     : `@${member.name.toLowerCase()}`;
   const hasLinkedin = member.linkedinUrl.trim().length > 0;
   const linkedinHref = hasLinkedin
-    ? formatExternalUrl(member.linkedinUrl, 'https://linkedin.com/in/')
+    ? sanitizeExternalHref(member.linkedinUrl, 'https://linkedin.com/in/')
     : '';
 
   const posClass = getObjectPositionClass(member.imagePosX, member.imagePosY);
