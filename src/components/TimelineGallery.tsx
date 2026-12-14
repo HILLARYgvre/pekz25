@@ -180,10 +180,11 @@ export function TimelineGallery({ episodes, onWatchEpisode }: TimelineGalleryPro
     if (st) {
       const span = st.end - st.start;
       const step = Math.max(span * 0.22, 240);
+      const currentY = Math.max(st.start, Math.min(st.end, window.scrollY));
       const targetY =
         direction === 'next'
-          ? Math.min(st.end - 4, window.scrollY + step)
-          : Math.max(st.start + 4, window.scrollY - step);
+          ? Math.min(st.end - 4, currentY + step)
+          : Math.max(st.start + 4, currentY - step);
       window.scrollTo({ top: targetY, behavior: 'smooth' });
     } else if (trackWrapperRef.current) {
       trackWrapperRef.current.scrollBy({
@@ -284,18 +285,18 @@ export function TimelineGallery({ episodes, onWatchEpisode }: TimelineGalleryPro
                 </span>
               </div>
 
-              {/* Half Shadow Slider Hover State */}
-              <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/92 to-transparent translate-y-[54%] group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-5 z-20">
+              {/* Half Shadow Slider Hover State (Always legible on mobile touch) */}
+              <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/90 to-transparent translate-y-0 sm:translate-y-[52%] sm:group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-4 sm:p-5 z-20">
                 <span className="text-[11px] font-mono text-primary font-semibold tracking-wider uppercase">
                   {ep.dateLocation}
                 </span>
-                <h3 className="font-headline-md text-[18px] sm:text-[20px] leading-snug text-on-surface font-bold mt-0.5">
+                <h3 className="font-headline-md text-[17px] sm:text-[20px] leading-snug text-on-surface font-bold mt-0.5">
                   {ep.title}
                 </h3>
                 <p className="text-[12px] sm:text-[13px] text-on-surface-variant line-clamp-2 mt-1 leading-relaxed">
                   {ep.synopsis}
                 </p>
-                <div className="flex items-center justify-between pt-3 mt-2.5 border-t border-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="flex items-center justify-between pt-2.5 sm:pt-3 mt-2 sm:mt-2.5 border-t border-white/10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
                   <span className="text-[11px] font-mono text-on-surface/75 flex items-center gap-1">
                     <span className="material-symbols-outlined text-[14px]">location_on</span>
                     {ep.location}

@@ -10,6 +10,9 @@ export interface CastMember {
   linkedinUrl: string;
   categories: CastCategory[];
   imageUrl: string;
+  imagePosX?: number;
+  imagePosY?: number;
+  imageZoom?: number;
   bio: string;
   featuredEpisodes: string[];
 }
@@ -127,13 +130,15 @@ export const CAST_MEMBERS: CastMember[] = [
     name: 'Cindy',
     initials: 'CN',
     role: 'Pekak',
-    handle: '@cindy',
-    instagramUrl: 'https://instagram.com/cindy',
-    linkedinUrl: '',
+    handle: '@chlyvr',
+    instagramUrl: 'https://www.instagram.com/chlyvr',
+    linkedinUrl: 'https://www.linkedin.com/in/cindyhillary',
     categories: ['pekak'],
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBcao5pJ4ubSqSZaXwVLlTZfm0yKEbZgujpPd86nckJVB40yBXFhnz6Y4VNrfsJH-_fIkMaYFTCtcBlRF1tN2UqSA-ejkqDUFS4qAtk18ZFkNfyLkd6JDuKet8oVzRRcz08di6JwZqq_9tQ8MV5jIbb1q2OqgoaBjuYhvG1kBdygxzkG7CR6rSCXmmwuIiXFtekOu1yVQwvnR18AMujjuTUIXpMz3u8utIkhNdMhK-1',
-    bio: 'PK & OSIS 2025 · SMA Negeri 1 Manado.',
+    imageUrl: '/assets/aistudio/PHOTO-2026-11-14-21-06-28_4a6cc80b.jpg',
+    imagePosX: 50,
+    imagePosY: 20,
+    imageZoom: 100,
+    bio: 'Memento mori',
     featuredEpisodes: ['S01 • EP 01', 'S05 • EP 08'],
   },
   {

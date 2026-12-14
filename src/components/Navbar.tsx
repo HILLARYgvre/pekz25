@@ -147,6 +147,16 @@ export function Navbar({
           </button>
 
           <button
+            type="button"
+            onClick={onOpenAdmin}
+            aria-label="Edit foto dan profil"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-primary-container border border-white/[0.08] hover:border-primary-container text-on-surface-variant hover:text-on-primary-container text-[12px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <span className="material-symbols-outlined text-[16px]">edit_square</span>
+            <span className="hidden xl:inline">Edit</span>
+          </button>
+
+          <button
             aria-label="Search squad and memories"
             onClick={onOpenSearch}
             className="w-9 h-9 text-on-surface-variant hover:text-on-surface hover:bg-white/[0.06] transition-colors flex items-center justify-center rounded-lg focus-visible:ring-2 focus-visible:ring-primary-container cursor-pointer"
@@ -207,6 +217,19 @@ export function Navbar({
             <span>
               {isMuted ? 'Putar: Tujuh Belas — Tulus (2022)' : 'Hentikan: Tujuh Belas — Tulus'}
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenAdmin();
+            }}
+            className="mt-1 text-left py-2.5 px-3.5 rounded-lg bg-primary-container/15 border border-primary-container/40 text-on-surface text-[13px] font-semibold flex items-center gap-2 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[18px] text-primary-container">
+              edit_square
+            </span>
+            <span>Edit Foto, Profil &amp; Memories</span>
           </button>
         </div>
       )}

@@ -7,6 +7,11 @@ import {
   type PolaroidMemory,
 } from '../data/squadData';
 import { ResilientImage } from './ResilientImage';
+import {
+  getImageZoomClass,
+  getObjectPositionClass,
+  getOriginClass,
+} from '../utils/imageLayout';
 
 interface ModalBackdropProps {
   onClose: () => void;
@@ -274,16 +279,22 @@ export function CastDossierModal({
     ? formatExternalUrl(member.linkedinUrl, 'https://linkedin.com/in/')
     : '';
 
+  const posClass = getObjectPositionClass(member.imagePosX, member.imagePosY);
+  const zoomClass = getImageZoomClass(member.imageZoom);
+  const originClass = getOriginClass(member.imagePosX, member.imagePosY);
+
   return (
     <ModalBackdrop onClose={onClose} maxWidthClass="max-w-2xl">
       <div className="grid grid-cols-1 sm:grid-cols-5">
-        <div className="sm:col-span-2 aspect-[4/5] sm:aspect-auto bg-surface-container-high">
-          <ResilientImage
-            src={member.imageUrl}
-            alt={member.name}
-            fallbackLabel={member.name}
-            className="w-full h-full object-cover"
-          />
+        <div className="sm:col-span-2 aspect-[4/5] sm:aspect-auto bg-surface-container-high overflow-hidden">
+          <div className={`w-full h-full ${zoomClass} ${originClass}`}>
+            <ResilientImage
+              src={member.imageUrl}
+              alt={member.name}
+              fallbackLabel={member.name}
+              className={`w-full h-full object-cover ${posClass}`}
+            />
+          </div>
         </div>
         <div className="sm:col-span-3 p-6 flex flex-col justify-between gap-4">
           <div className="flex flex-col gap-3">
@@ -325,10 +336,10 @@ export function CastDossierModal({
             <button
               type="button"
               onClick={onEditInStudio}
-              className="text-[12px] font-mono text-on-surface-variant hover:text-primary flex items-center gap-1 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container text-[12px] font-semibold transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[15px]">edit</span>
-              Edit Profil
+              <span>Edit Foto &amp; Profil</span>
             </button>
             <div className="flex flex-wrap items-center gap-2">
               <a
@@ -553,11 +564,17 @@ export function SearchModal({
                   }}
                   className="flex items-center gap-3 p-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-left transition-colors cursor-pointer"
                 >
-                  <ResilientImage
-                    src={m.imageUrl}
-                    alt={m.name}
-                    className="w-10 h-10 rounded object-cover shrink-0"
-                  />
+                  <div className="w-10 h-10 rounded overflow-hidden shrink-0 bg-surface-container-lowest">
+                    <div
+                      className={`w-full h-full ${getImageZoomClass(m.imageZoom)} ${getOriginClass(m.imagePosX, m.imagePosY)}`}
+                    >
+                      <ResilientImage
+                        src={m.imageUrl}
+                        alt={m.name}
+                        className={`w-full h-full object-cover ${getObjectPositionClass(m.imagePosX, m.imagePosY)}`}
+                      />
+                    </div>
+                  </div>
                   <div className="min-w-0">
                     <div className="text-[14px] font-bold text-on-surface truncate">{m.name}</div>
                     <div className="text-[12px] text-on-surface-variant truncate">

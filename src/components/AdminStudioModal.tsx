@@ -1,7 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { CastMember, Episode, PolaroidMemory } from '../data/squadData';
+import {
+  CAST_MEMBERS,
+  type CastMember,
+  type Episode,
+  type PolaroidMemory,
+} from '../data/squadData';
 import { processUploadedImage } from '../utils/imageUpload';
+import {
+  ZOOM_STEPS,
+  getImageZoomClass,
+  getObjectPositionClass,
+  getOriginClass,
+  snapPos,
+  snapZoom,
+} from '../utils/imageLayout';
 import { PersisLogo } from './PersisLogo';
 import { ResilientImage } from './ResilientImage';
 
@@ -52,7 +65,7 @@ interface AdminStudioModalProps {
   ) => Promise<boolean>;
   onDeleteCustomPolaroid: (id: string) => Promise<void>;
   onDeleteCustomEpisode: (id: string) => Promise<void>;
-  initialTab?: 'profile' | 'memory';
+  initialTab?: 'profile' | 'memory' | 'manage';
   initialMemberId?: string;
 }
 
@@ -77,6 +90,18 @@ function normalizeLinkedinUrl(url: string): string {
   return `https://linkedin.com/in/${raw.replace(/^@/, '')}`;
 }
 
+const FOCAL_PRESETS: { label: string; x: number; y: number }[] = [
+  { label: 'Kiri Atas', x: 10, y: 10 },
+  { label: 'Atas', x: 50, y: 10 },
+  { label: 'Kanan Atas', x: 90, y: 10 },
+  { label: 'Kiri', x: 10, y: 50 },
+  { label: 'Tengah', x: 50, y: 50 },
+  { label: 'Kanan', x: 90, y: 50 },
+  { label: 'Kiri Bawah', x: 10, y: 90 },
+  { label: 'Bawah', x: 50, y: 90 },
+  { label: 'Kanan Bawah', x: 90, y: 90 },
+];
+
 export function AdminStudioModal({
   isUnlocked,
   onUnlockSuccess,
@@ -100,18 +125,29 @@ export function AdminStudioModal({
   const [showPassword, setShowPassword] = useState(false);
   const [errorShake, setErrorShake] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [activeTab, setActiveTab] = useState<'profile' | 'memory'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'profile' | 'memory' | 'manage'>(initialTab);
+  const [manageFilter, setManageFilter] = useState<'all' | 'episode' | 'polaroid'>('all');
   const [saveSuccessNote, setSaveSuccessNote] = useState('');
 
-  // Tab 1: Edit Profil state (Nama & Role terkunci semua; Foto khusus Cindy terkunci, lainnya bebas ganti)
+  // Tab 1: Edit Profil state (Nama & Role terkunci semua; Foto khusus Cindy terkunci, tata letak bebas diatur semua)
   const [selectedMemberId, setSelectedMemberId] = useState(
     initialMemberId || members[0]?.id || 'cindy'
   );
   const activeMember = members.find((m) => m.id === selectedMemberId) || members[0];
+  const canonicalMember = CAST_MEMBERS.find((m) => m.id === activeMember.id) || activeMember;
   const isCindySelected = activeMember.id === 'cindy';
 
   const [editBio, setEditBio] = useState(activeMember.bio);
   const [editImageUrl, setEditImageUrl] = useState(activeMember.imageUrl);
+  const [editPosX, setEditPosX] = useState<number>(
+    snapPos(activeMember.imagePosX, snapPos(canonicalMember.imagePosX, 50))
+  );
+  const [editPosY, setEditPosY] = useState<number>(
+    snapPos(activeMember.imagePosY, snapPos(canonicalMember.imagePosY, 0))
+  );
+  const [editZoom, setEditZoom] = useState<number>(
+    snapZoom(activeMember.imageZoom, snapZoom(canonicalMember.imageZoom, 100))
+  );
   const [editHandle, setEditHandle] = useState(activeMember.handle);
   const [editInstagramUrl, setEditInstagramUrl] = useState(activeMember.instagramUrl);
   const [editLinkedinUrl, setEditLinkedinUrl] = useState(activeMember.linkedinUrl);
@@ -137,6 +173,25 @@ export function AdminStudioModal({
   const scrollBodyRef = useRef<HTMLDivElement>(null);
   const lastSyncedMemberIdRef = useRef<string | null>(null);
   const pendingResetMemberIdRef = useRef<string | null>(null);
+  const successTimerRef = useRef<number | null>(null);
+
+  const showSuccessNote = (msg: string) => {
+    setSaveSuccessNote(msg);
+    if (successTimerRef.current) {
+      window.clearTimeout(successTimerRef.current);
+    }
+    successTimerRef.current = window.setTimeout(() => {
+      setSaveSuccessNote('');
+    }, 4000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        window.clearTimeout(successTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -151,6 +206,7 @@ export function AdminStudioModal({
   useEffect(() => {
     const m = members.find((item) => item.id === selectedMemberId);
     if (!m) return;
+    const base = CAST_MEMBERS.find((item) => item.id === selectedMemberId) || m;
 
     const memberSwitched = lastSyncedMemberIdRef.current !== selectedMemberId;
     const resetCompleted = pendingResetMemberIdRef.current === selectedMemberId;
@@ -160,6 +216,9 @@ export function AdminStudioModal({
       pendingResetMemberIdRef.current = null;
       setEditBio(m.bio);
       setEditImageUrl(m.imageUrl);
+      setEditPosX(snapPos(m.imagePosX, snapPos(base.imagePosX, 50)));
+      setEditPosY(snapPos(m.imagePosY, snapPos(base.imagePosY, 0)));
+      setEditZoom(snapZoom(m.imageZoom, snapZoom(base.imageZoom, 100)));
       setEditHandle(m.handle);
       setEditInstagramUrl(m.instagramUrl);
       setEditLinkedinUrl(m.linkedinUrl);
@@ -257,18 +316,29 @@ export function AdminStudioModal({
         role: activeMember.role,
         bio: editBio.trim() || activeMember.bio,
         imageUrl: nextImageUrl,
+        imagePosX: editPosX,
+        imagePosY: editPosY,
+        imageZoom: editZoom,
         handle: formattedHandle,
         instagramUrl: normalizeInstagramUrl(formattedHandle, editInstagramUrl),
         linkedinUrl: normalizeLinkedinUrl(editLinkedinUrl),
       });
 
       if (ok) {
-        setSaveSuccessNote(`Perubahan profil ${activeMember.name} berhasil disimpan.`);
-        window.setTimeout(() => setSaveSuccessNote(''), 4000);
+        showSuccessNote(`Perubahan profil ${activeMember.name} berhasil disimpan.`);
       }
     } catch {
       setErrorMsg('Gagal menyimpan ke server. Periksa koneksi atau ukuran foto lalu coba lagi.');
     }
+  };
+
+  const handlePreviewFocalClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const rawX = ((e.clientX - rect.left) / rect.width) * 100;
+    const rawY = ((e.clientY - rect.top) / rect.height) * 100;
+    setEditPosX(snapPos(rawX, 50));
+    setEditPosY(snapPos(rawY, 20));
   };
 
   const resetMemoryForm = () => {
@@ -291,6 +361,7 @@ export function AdminStudioModal({
       .filter((m) => ep.castNames.includes(m.name))
       .map((m) => m.id);
 
+    setActiveTab('manage');
     setEditingMemory({ id: ep.id, kind: 'episode' });
     setMemTitle(ep.title);
     setMemDate(parsedDate || 'NOV 2026');
@@ -306,6 +377,7 @@ export function AdminStudioModal({
   };
 
   const handleStartEditPolaroid = (pol: PolaroidMemory) => {
+    setActiveTab('manage');
     setEditingMemory({ id: pol.id, kind: 'polaroid' });
     setMemTitle(pol.title);
     setMemDate(pol.date || 'NOV 2026');
@@ -353,8 +425,7 @@ export function AdminStudioModal({
             : await onUpdateCustomEpisode(editingMemory.id, basePayload);
         if (ok) {
           resetMemoryForm();
-          setSaveSuccessNote('Perubahan memori berhasil disimpan dan langsung live.');
-          window.setTimeout(() => setSaveSuccessNote(''), 4000);
+          showSuccessNote('Perubahan memori berhasil disimpan dan langsung live.');
         }
         return;
       }
@@ -365,8 +436,7 @@ export function AdminStudioModal({
       });
       if (saved) {
         resetMemoryForm();
-        setSaveSuccessNote('Momen baru berhasil ditambahkan dan langsung live.');
-        window.setTimeout(() => setSaveSuccessNote(''), 4000);
+        showSuccessNote('Momen baru berhasil ditambahkan dan langsung live.');
       }
     } catch {
       setErrorMsg('Gagal menyimpan memori ke server. Periksa koneksi atau ukuran foto lalu coba lagi.');
@@ -513,20 +583,25 @@ export function AdminStudioModal({
             </div>
           </div>
 
-          {/* 2 Clear Tabs: Profil & Memories */}
+          {/* 3 Clear Tabs: Profil, Tambah Memori, Edit / Hapus Memori */}
           <div className="shrink-0 px-4 sm:px-7 py-3 bg-surface-container-low border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-surface-container-lowest rounded-xl border border-white/[0.06] w-full sm:w-auto">
+            <div className="grid grid-cols-3 gap-1 p-1 bg-surface-container-lowest rounded-xl border border-white/[0.06] w-full sm:w-auto">
               {(
                 [
                   {
                     id: 'profile',
                     icon: 'person_edit',
-                    label: 'Profil Anggota',
+                    label: 'Profil & Foto',
                   },
                   {
                     id: 'memory',
                     icon: 'add_photo_alternate',
-                    label: 'Memories',
+                    label: 'Tambah Memori',
+                  },
+                  {
+                    id: 'manage',
+                    icon: 'photo_library',
+                    label: `Edit / Hapus (${customEpisodes.length + customPolaroids.length})`,
                   },
                 ] as const
               ).map((tab) => {
@@ -537,11 +612,14 @@ export function AdminStudioModal({
                     type="button"
                     onClick={() => {
                       setActiveTab(tab.id);
+                      if (tab.id === 'memory' && editingMemory) {
+                        resetMemoryForm();
+                      }
                       setSaveSuccessNote('');
                       setErrorMsg('');
                       scrollBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className={`relative px-4 sm:px-5 py-2 rounded-lg flex items-center justify-center gap-2 text-[13px] font-headline-md font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`relative px-2.5 sm:px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 text-[12px] sm:text-[13px] font-headline-md font-bold transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'text-on-primary-container'
                         : 'text-on-surface-variant hover:text-on-surface'
@@ -554,10 +632,10 @@ export function AdminStudioModal({
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       />
                     )}
-                    <span className="material-symbols-outlined text-[18px] relative z-10">
+                    <span className="material-symbols-outlined text-[17px] relative z-10">
                       {tab.icon}
                     </span>
-                    <span className="relative z-10">{tab.label}</span>
+                    <span className="relative z-10 truncate">{tab.label}</span>
                   </button>
                 );
               })}
@@ -627,7 +705,7 @@ export function AdminStudioModal({
                               <ResilientImage
                                 src={m.imageUrl}
                                 alt={m.name}
-                                className="w-full h-full object-cover object-top"
+                                className={`w-full h-full object-cover ${getObjectPositionClass(m.imagePosX, m.imagePosY)}`}
                               />
                             </span>
                             <span>{m.name}</span>
@@ -694,21 +772,33 @@ export function AdminStudioModal({
 
                       {/* Foto Profil (Locked ONLY for Cindy, Editable for all 15 others) */}
                       <div>
-                        <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1.5">
-                          Foto Profil {isCindySelected ? '(Terkunci untuk Cindy)' : ''}
-                        </label>
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <label className="block text-[11px] font-mono uppercase text-on-surface-variant">
+                            Foto Profil {isCindySelected ? '(Terkunci untuk Cindy)' : ''}
+                          </label>
+                          {!isCindySelected && editImageUrl !== canonicalMember.imageUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setEditImageUrl(canonicalMember.imageUrl)}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:text-on-surface transition-colors cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">restart_alt</span>
+                              <span>Reset Foto Default</span>
+                            </button>
+                          )}
+                        </div>
                         {isCindySelected ? (
                           <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-lowest/70 border border-white/[0.06] text-[12.5px] text-on-surface-variant">
                             <span className="material-symbols-outlined text-[19px] text-primary shrink-0">
                               lock
                             </span>
                             <span>
-                              Foto profil Cindy dikunci agar tidak bisa diubah. Pilih anggota lain di atas untuk mengganti foto profil mereka masing-masing.
+                              File foto Cindy terkunci agar tidak diganti. Kamu tetap bisa menyesuaikan tata letak &amp; zoom fotonya di bawah ini.
                             </span>
                           </div>
                         ) : (
-                          <div className="flex flex-col sm:flex-row gap-2.5">
-                            <label className="px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container text-[12.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0">
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <label className="px-4 py-2.5 rounded-xl bg-primary-container hover:bg-tertiary-container text-on-primary-container text-[12.5px] font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0 shadow-sm">
                               <span className="material-symbols-outlined text-[18px]">
                                 photo_camera
                               </span>
@@ -729,8 +819,171 @@ export function AdminStudioModal({
                               placeholder="Atau tempel link URL foto..."
                               className="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] focus:border-primary-container text-on-surface text-[13px] focus:outline-none transition-colors"
                             />
+                            <button
+                              type="button"
+                              onClick={() => setEditImageUrl(canonicalMember.imageUrl)}
+                              title="Kembalikan ke foto bawaan"
+                              className="px-3 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                            >
+                              <span className="material-symbols-outlined text-[16px]">
+                                restart_alt
+                              </span>
+                              <span>Foto Awal</span>
+                            </button>
                           </div>
                         )}
+                      </div>
+
+                      {/* Tata Letak & Zoom Foto (Tersedia untuk SEMUA 16 anggota termasuk Cindy) */}
+                      <div className="rounded-xl bg-surface-container-lowest/70 border border-white/[0.07] p-3.5 sm:p-4 flex flex-col gap-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="material-symbols-outlined text-[18px] text-primary">
+                              crop_free
+                            </span>
+                            <div>
+                              <span className="block text-[12px] font-bold text-on-surface">
+                                Tata Letak &amp; Zoom Foto
+                              </span>
+                              <span className="block text-[11px] text-on-surface-variant">
+                                Atur posisi fokus &amp; perbesaran foto di kartu profil, atau klik langsung pada preview.
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditPosX(50);
+                                setEditPosY(20);
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container text-[11px] font-semibold transition-colors cursor-pointer"
+                            >
+                              Fokus Wajah
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditPosX(50);
+                                setEditPosY(50);
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container text-[11px] font-semibold transition-colors cursor-pointer"
+                            >
+                              Tengah
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditPosX(snapPos(canonicalMember.imagePosX, 50));
+                                setEditPosY(snapPos(canonicalMember.imagePosY, 0));
+                                setEditZoom(snapZoom(canonicalMember.imageZoom, 100));
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-highest border border-white/[0.08] text-on-surface-variant hover:text-on-surface text-[11px] font-semibold transition-colors cursor-pointer"
+                            >
+                              Reset Posisi
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                          {/* 3x3 Quick Focal Grid */}
+                          <div className="sm:col-span-5">
+                            <span className="block text-[10.5px] font-mono uppercase text-on-surface-variant mb-1.5">
+                              Pilih Titik Fokus Cepat
+                            </span>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {FOCAL_PRESETS.map((preset) => {
+                                const isActivePreset =
+                                  editPosX === preset.x && editPosY === preset.y;
+                                return (
+                                  <button
+                                    key={preset.label}
+                                    type="button"
+                                    onClick={() => {
+                                      setEditPosX(preset.x);
+                                      setEditPosY(preset.y);
+                                    }}
+                                    className={`py-1.5 px-1 rounded-lg text-[10.5px] font-semibold transition-colors cursor-pointer border ${
+                                      isActivePreset
+                                        ? 'bg-primary-container border-primary-container text-on-primary-container shadow-sm'
+                                        : 'bg-surface-container border-white/[0.06] text-on-surface-variant hover:text-on-surface hover:border-white/20'
+                                    }`}
+                                  >
+                                    {preset.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Precision Sliders */}
+                          <div className="sm:col-span-7 flex flex-col gap-2.5">
+                            <div>
+                              <div className="flex items-center justify-between text-[11px] font-mono text-on-surface-variant mb-1">
+                                <span>Kiri ↔ Kanan</span>
+                                <span className="text-on-surface font-bold tabular-nums">
+                                  {editPosX}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={100}
+                                step={10}
+                                value={editPosX}
+                                onChange={(e) => setEditPosX(snapPos(Number(e.target.value), 50))}
+                                aria-label="Posisi horizontal foto"
+                                className="w-full accent-[#E50914] cursor-pointer"
+                              />
+                            </div>
+
+                            <div>
+                              <div className="flex items-center justify-between text-[11px] font-mono text-on-surface-variant mb-1">
+                                <span>Atas ↔ Bawah</span>
+                                <span className="text-on-surface font-bold tabular-nums">
+                                  {editPosY}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={100}
+                                step={10}
+                                value={editPosY}
+                                onChange={(e) => setEditPosY(snapPos(Number(e.target.value), 20))}
+                                aria-label="Posisi vertikal foto"
+                                className="w-full accent-[#E50914] cursor-pointer"
+                              />
+                            </div>
+
+                            <div>
+                              <div className="flex items-center justify-between text-[11px] font-mono text-on-surface-variant mb-1">
+                                <span>Zoom Foto</span>
+                                <span className="text-on-surface font-bold tabular-nums">
+                                  {(editZoom / 100).toFixed(editZoom === 165 ? 2 : 1)}x
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={ZOOM_STEPS.length - 1}
+                                step={1}
+                                value={Math.max(
+                                  0,
+                                  ZOOM_STEPS.indexOf(snapZoom(editZoom, 100))
+                                )}
+                                onChange={(e) => {
+                                  const idx = Number(e.target.value);
+                                  const nextZoom = ZOOM_STEPS[idx] ?? 100;
+                                  setEditZoom(nextZoom);
+                                }}
+                                aria-label="Zoom foto profil"
+                                className="w-full accent-[#E50914] cursor-pointer"
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
 
                       {/* Bio */}
@@ -850,10 +1103,9 @@ export function AdminStudioModal({
                                 try {
                                   await onResetMember(activeMember.id);
                                   setConfirmReset(false);
-                                  setSaveSuccessNote(
+                                  showSuccessNote(
                                     `Profil ${activeMember.name} dikembalikan ke default.`
                                   );
-                                  window.setTimeout(() => setSaveSuccessNote(''), 4000);
                                 } catch {
                                   pendingResetMemberIdRef.current = null;
                                   setErrorMsg('Gagal mereset profil ke default.');
@@ -875,20 +1127,39 @@ export function AdminStudioModal({
                       </div>
                     </form>
 
-                    {/* Live Preview Column */}
+                    {/* Live Interactive Preview Column */}
                     <div className="lg:col-span-4 flex flex-col items-center lg:sticky lg:top-0">
-                      <span className="self-start text-[11px] font-mono uppercase text-primary font-bold mb-2">
-                        Preview Kartu · {activeMember.name}
-                      </span>
+                      <div className="w-full max-w-[270px] flex items-center justify-between mb-2">
+                        <span className="text-[11px] font-mono uppercase text-primary font-bold">
+                          Preview Kartu · {activeMember.name}
+                        </span>
+                        <span className="text-[10px] font-mono text-on-surface-variant tabular-nums">
+                          {editPosX}% · {editPosY}% · {(editZoom / 100).toFixed(editZoom === 165 ? 2 : 1)}x
+                        </span>
+                      </div>
                       <div className="w-full max-w-[270px] bg-surface-container-lowest rounded-xl overflow-hidden border border-white/[0.08] shadow-2xl">
-                        <div className="relative aspect-[4/5] bg-surface-container-high">
-                          <ResilientImage
-                            src={isCindySelected ? activeMember.imageUrl : editImageUrl}
-                            alt={activeMember.name}
-                            className="w-full h-full object-cover object-top"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent" />
-                          <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
+                        <div
+                          onClick={handlePreviewFocalClick}
+                          title="Klik area foto untuk memindahkan titik fokus"
+                          className="relative aspect-[4/5] bg-surface-container-high overflow-hidden cursor-crosshair group"
+                        >
+                          <div
+                            className={`w-full h-full ${getImageZoomClass(editZoom)} ${getOriginClass(editPosX, editPosY)} transition-transform duration-200`}
+                          >
+                            <ResilientImage
+                              src={isCindySelected ? activeMember.imageUrl : editImageUrl}
+                              alt={activeMember.name}
+                              className={`w-full h-full object-cover ${getObjectPositionClass(editPosX, editPosY)}`}
+                            />
+                          </div>
+                          <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent pointer-events-none" />
+                          <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-surface-container-lowest/75 backdrop-blur-md text-[10px] font-mono text-on-surface/85 pointer-events-none flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[12px] text-primary">
+                              touch_app
+                            </span>
+                            <span>Klik foto atur fokus</span>
+                          </div>
+                          <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 pointer-events-none">
                             <h4 className="font-headline-md text-[20px] text-on-surface font-bold">
                               {activeMember.name}
                             </h4>
@@ -914,8 +1185,8 @@ export function AdminStudioModal({
                     </div>
                   </div>
                 </motion.div>
-              ) : (
-                /* TAB 2: MEMORIES (TAMBAH & KELOLA MOMEN BARU) */
+              ) : activeTab === 'memory' ? (
+                /* TAB 2: TAMBAH MEMORIES BARU */
                 <motion.div
                   key="tab-memory"
                   initial={{ opacity: 0, y: 10 }}
@@ -928,28 +1199,13 @@ export function AdminStudioModal({
                     onSubmit={handleCreateOrUpdateMemory}
                     className="lg:col-span-7 flex flex-col gap-4 bg-surface-container-low/50 border border-white/[0.06] rounded-xl p-4 sm:p-5"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="font-headline-md text-[17px] text-on-surface font-bold">
-                          {editingMemory ? 'Edit Foto Memories' : 'Tambah Foto Memories Baru'}
-                        </h3>
-                        <p className="text-[12px] text-on-surface-variant">
-                          {editingMemory
-                            ? `Sedang mengedit ${editingMemory.kind === 'polaroid' ? 'Polaroid' : 'Timeline'}: ${memTitle || 'Memori'}`
-                            : 'Foto baru otomatis muncul di bagian Memories dan/atau Timeline Galeri.'}
-                        </p>
-                      </div>
-
-                      {editingMemory && (
-                        <button
-                          type="button"
-                          onClick={resetMemoryForm}
-                          className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface text-[12px] font-semibold flex items-center gap-1 cursor-pointer"
-                        >
-                          <span className="material-symbols-outlined text-[16px]">close</span>
-                          <span>Batal Edit</span>
-                        </button>
-                      )}
+                    <div>
+                      <h3 className="font-headline-md text-[17px] text-on-surface font-bold">
+                        Tambah Foto Memories Baru
+                      </h3>
+                      <p className="text-[12px] text-on-surface-variant">
+                        Foto baru otomatis muncul di bagian Memories dan/atau Timeline Galeri.
+                      </p>
                     </div>
 
                     {/* Photo Picker */}
@@ -1024,35 +1280,33 @@ export function AdminStudioModal({
                         />
                       </div>
 
-                      {!editingMemory && (
-                        <div>
-                          <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1">
-                            Tampilkan Di
-                          </label>
-                          <div className="grid grid-cols-3 gap-1 p-1 bg-surface-container-lowest rounded-xl border border-white/[0.08]">
-                            {(
-                              [
-                                { id: 'both', label: 'Semua' },
-                                { id: 'gallery', label: 'Timeline' },
-                                { id: 'polaroid', label: 'Polaroid' },
-                              ] as const
-                            ).map((opt) => (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={() => setMemTarget(opt.id)}
-                                className={`py-1.5 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer ${
-                                  memTarget === opt.id
-                                    ? 'bg-primary-container text-on-primary-container'
-                                    : 'text-on-surface-variant hover:text-on-surface'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
+                      <div>
+                        <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1">
+                          Tampilkan Di
+                        </label>
+                        <div className="grid grid-cols-3 gap-1 p-1 bg-surface-container-lowest rounded-xl border border-white/[0.08]">
+                          {(
+                            [
+                              { id: 'both', label: 'Semua' },
+                              { id: 'gallery', label: 'Timeline' },
+                              { id: 'polaroid', label: 'Polaroid' },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setMemTarget(opt.id)}
+                              className={`py-1.5 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                                memTarget === opt.id
+                                  ? 'bg-primary-container text-on-primary-container'
+                                  : 'text-on-surface-variant hover:text-on-surface'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
                         </div>
-                      )}
+                      </div>
                     </div>
 
                     <div>
@@ -1116,20 +1370,14 @@ export function AdminStudioModal({
                       className="mt-1 py-3 rounded-xl bg-primary-container hover:bg-tertiary-container disabled:opacity-50 text-on-primary-container font-headline-md text-[14px] font-bold uppercase tracking-wider shadow-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
                     >
                       <span className="material-symbols-outlined text-[18px]">
-                        {editingMemory ? 'save' : 'add_photo_alternate'}
+                        add_photo_alternate
                       </span>
-                      <span>
-                        {isSavingCloud
-                          ? 'Menyimpan...'
-                          : editingMemory
-                            ? 'Simpan Perubahan Memori'
-                            : 'Tambahkan ke Peksis 25'}
-                      </span>
+                      <span>{isSavingCloud ? 'Menyimpan...' : 'Tambahkan ke Peksis 25'}</span>
                     </motion.button>
                   </form>
 
-                  {/* Live Preview + Added Memories List */}
-                  <div className="lg:col-span-5 flex flex-col gap-5">
+                  {/* Live Preview */}
+                  <div className="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-0">
                     <div>
                       <span className="block text-[11px] font-mono uppercase text-primary font-bold mb-2">
                         Preview Kartu Momen
@@ -1161,195 +1409,485 @@ export function AdminStudioModal({
                       </div>
                     </div>
 
-                    <div className="bg-surface-container-low/50 border border-white/[0.06] rounded-xl p-4 flex flex-col gap-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-semibold text-on-surface">
-                          Memories Tambahan
+                    {(customPolaroids.length > 0 || customEpisodes.length > 0) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('manage');
+                          scrollBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container-high border border-white/[0.08] text-[12.5px] font-semibold text-on-surface flex items-center justify-between transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="material-symbols-outlined text-[18px] text-primary">
+                            photo_library
+                          </span>
+                          <span>
+                            Kelola {customEpisodes.length + customPolaroids.length} memori yang
+                            terupload
+                          </span>
                         </span>
-                        <span className="text-[11px] font-mono text-on-surface-variant tabular-nums">
-                          {customPolaroids.length + customEpisodes.length} item
+                        <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
+                          arrow_forward
                         </span>
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              ) : (
+                /* TAB 3: EDIT / HAPUS MEMORI TERUPLOAD */
+                <motion.div
+                  key="tab-manage"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex flex-col gap-5"
+                >
+                  {editingMemory ? (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                      <form
+                        onSubmit={handleCreateOrUpdateMemory}
+                        className="lg:col-span-7 flex flex-col gap-4 bg-surface-container-low/50 border border-white/[0.06] rounded-xl p-4 sm:p-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+                          <div>
+                            <h3 className="font-headline-md text-[17px] text-on-surface font-bold">
+                              Edit Memori Terupload
+                            </h3>
+                            <p className="text-[12px] text-on-surface-variant">
+                              Mengedit {editingMemory.kind === 'polaroid' ? 'Polaroid' : 'Timeline'}
+                              : {memTitle || 'Memori'}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={resetMemoryForm}
+                            className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-[12px] font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">
+                              arrow_back
+                            </span>
+                            <span>Kembali ke Daftar</span>
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1.5">
+                            1. Ganti / Edit Foto Momen *
+                          </label>
+                          <div className="flex flex-col sm:flex-row gap-2.5">
+                            <label className="px-4 py-2.5 rounded-xl bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container text-[12.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0">
+                              <span className="material-symbols-outlined text-[18px]">upload</span>
+                              <span>{uploadingMemImg ? 'Memproses...' : 'Upload Foto'}</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleMemImageUpload}
+                                className="hidden"
+                              />
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={memImageUrl}
+                              onChange={(e) => setMemImageUrl(e.target.value)}
+                              placeholder="Atau tempel link URL foto https://..."
+                              className="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] focus:border-primary-container text-on-surface text-[13px] focus:outline-none transition-colors"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                          <div>
+                            <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1">
+                              2. Judul Momen *
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              maxLength={80}
+                              value={memTitle}
+                              onChange={(e) => setMemTitle(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] focus:border-primary-container text-on-surface text-[13.5px] focus:outline-none transition-colors"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1">
+                              Tanggal / Bulan
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={32}
+                              value={memDate}
+                              onChange={(e) => setMemDate(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] focus:border-primary-container text-on-surface text-[13.5px] focus:outline-none transition-colors"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1">
+                            Lokasi
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={80}
+                            value={memLocation}
+                            onChange={(e) => setMemLocation(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] focus:border-primary-container text-on-surface text-[13.5px] focus:outline-none transition-colors"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1">
+                            Caption Singkat
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={160}
+                            value={memCaption}
+                            onChange={(e) => setMemCaption(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] focus:border-primary-container text-on-surface text-[13.5px] focus:outline-none transition-colors"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1">
+                            Cerita Lengkap
+                          </label>
+                          <textarea
+                            rows={2}
+                            maxLength={600}
+                            value={memStory}
+                            onChange={(e) => setMemStory(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-white/[0.08] focus:border-primary-container text-on-surface text-[13.5px] focus:outline-none resize-none transition-colors"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-mono uppercase text-on-surface-variant mb-1.5">
+                            Tag Anggota yang Ada di Foto
+                          </label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {members.map((m) => {
+                              const tagged = memTaggedIds.includes(m.id);
+                              return (
+                                <button
+                                  key={m.id}
+                                  type="button"
+                                  onClick={() => toggleTaggedMember(m.id)}
+                                  className={`px-2.5 py-1 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                                    tagged
+                                      ? 'bg-primary-container text-on-primary-container'
+                                      : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-white/[0.06]'
+                                  }`}
+                                >
+                                  {m.name}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                          <motion.button
+                            whileHover={{ scale: 1.01 }}
+                            whileTap={{ scale: 0.98 }}
+                            type="submit"
+                            disabled={isSavingCloud || uploadingMemImg}
+                            className="flex-1 min-w-[180px] py-3 px-4 rounded-xl bg-primary-container hover:bg-tertiary-container disabled:opacity-50 text-on-primary-container font-headline-md text-[14px] font-bold uppercase tracking-wider shadow-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">save</span>
+                            <span>
+                              {isSavingCloud ? 'Menyimpan...' : 'Simpan Perubahan Memori'}
+                            </span>
+                          </motion.button>
+                          <button
+                            type="button"
+                            onClick={resetMemoryForm}
+                            className="py-3 px-4 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface text-[12.5px] font-semibold cursor-pointer"
+                          >
+                            Batal
+                          </button>
+                        </div>
+                      </form>
+
+                      <div className="lg:col-span-5 flex flex-col gap-3 lg:sticky lg:top-0">
+                        <span className="block text-[11px] font-mono uppercase text-primary font-bold">
+                          Preview Perubahan
+                        </span>
+                        <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-surface-container-lowest border border-white/[0.08] shadow-xl">
+                          {memImageUrl ? (
+                            <ResilientImage
+                              src={memImageUrl}
+                              alt={memTitle || 'Preview'}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center text-on-surface-variant/60 gap-1.5">
+                              <span className="material-symbols-outlined text-[36px]">image</span>
+                              <span className="text-[12px]">Preview foto muncul di sini</span>
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent flex flex-col justify-end p-4">
+                            <span className="text-[10px] font-mono text-primary font-bold">
+                              {memDate || 'NOV 2026'} · {memLocation || 'MANADO, ID'}
+                            </span>
+                            <h4 className="font-headline-md text-[16px] text-on-surface font-bold">
+                              {memTitle || 'Judul Momen'}
+                            </h4>
+                            <p className="text-[11px] text-on-surface-variant line-clamp-1">
+                              {memCaption || 'Deskripsi singkat momen'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      {/* Header + Category Filter */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-container-low/60 border border-white/[0.06] rounded-xl p-3.5 sm:p-4">
+                        <div>
+                          <h3 className="font-headline-md text-[17px] text-on-surface font-bold">
+                            Edit &amp; Hapus Memori Terupload
+                          </h3>
+                          <p className="text-[12px] text-on-surface-variant">
+                            Semua foto Polaroid &amp; Timeline yang kamu upload tampil di sini. Edit atau hapus langsung tersimpan ke Firebase.
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1 p-1 bg-surface-container-lowest rounded-xl border border-white/[0.06]">
+                          {(
+                            [
+                              {
+                                id: 'all',
+                                label: `Semua (${customEpisodes.length + customPolaroids.length})`,
+                              },
+                              { id: 'episode', label: `Timeline (${customEpisodes.length})` },
+                              { id: 'polaroid', label: `Polaroid (${customPolaroids.length})` },
+                            ] as const
+                          ).map((f) => (
+                            <button
+                              key={f.id}
+                              type="button"
+                              onClick={() => setManageFilter(f.id)}
+                              className={`px-3 py-1.5 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                                manageFilter === f.id
+                                  ? 'bg-primary-container text-on-primary-container'
+                                  : 'text-on-surface-variant hover:text-on-surface'
+                              }`}
+                            >
+                              {f.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
 
                       {customPolaroids.length === 0 && customEpisodes.length === 0 ? (
-                        <p className="text-[12px] text-on-surface-variant/75 py-4 text-center">
-                          Belum ada foto tambahan. Tambah lewat form di sebelah kiri.
-                        </p>
+                        <div className="bg-surface-container-low/40 border border-white/[0.06] rounded-xl py-12 px-6 text-center flex flex-col items-center gap-3">
+                          <span className="material-symbols-outlined text-[42px] text-on-surface-variant/60">
+                            photo_library
+                          </span>
+                          <div>
+                            <h4 className="font-headline-md text-[16px] text-on-surface font-bold">
+                              Belum ada memori yang terupload
+                            </h4>
+                            <p className="text-[12.5px] text-on-surface-variant mt-1">
+                              Tambahkan foto momen baru lewat tab Tambah Memori agar bisa dikelola di sini.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('memory')}
+                            className="mt-1 px-4 py-2.5 rounded-xl bg-primary-container hover:bg-tertiary-container text-on-primary-container text-[12.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">
+                              add_photo_alternate
+                            </span>
+                            <span>Tambah Memori Sekarang</span>
+                          </button>
+                        </div>
                       ) : (
-                        <div className="flex flex-col gap-2">
-                          {customEpisodes.map((ep) => (
-                            <div
-                              key={ep.id}
-                              className={`flex items-center justify-between gap-2.5 p-2 rounded-lg bg-surface-container-lowest border text-[12px] ${
-                                editingMemory?.id === ep.id
-                                  ? 'border-primary-container'
-                                  : 'border-white/[0.06]'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <img
-                                  src={ep.imageUrl}
-                                  alt={ep.title}
-                                  className="w-10 h-10 rounded object-cover shrink-0 bg-surface-container-high"
-                                />
-                                <div className="min-w-0">
-                                  <div className="font-bold text-on-surface truncate">
-                                    {ep.title}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                          {manageFilter !== 'polaroid' &&
+                            customEpisodes.map((ep) => (
+                              <div
+                                key={ep.id}
+                                className="flex flex-col gap-3 p-3.5 rounded-xl bg-surface-container-low/60 border border-white/[0.07] hover:border-white/15 transition-colors"
+                              >
+                                <div className="flex items-start gap-3">
+                                  <ResilientImage
+                                    src={ep.imageUrl}
+                                    alt={ep.title}
+                                    className="w-20 h-16 rounded-lg object-cover shrink-0 bg-surface-container-high"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2 text-[10.5px] font-mono text-primary font-bold">
+                                      <span>TIMELINE</span>
+                                      <span>·</span>
+                                      <span className="truncate">{ep.dateLocation || ep.year}</span>
+                                    </div>
+                                    <h4 className="font-headline-md text-[15px] text-on-surface font-bold truncate mt-0.5">
+                                      {ep.title}
+                                    </h4>
+                                    <p className="text-[12px] text-on-surface-variant line-clamp-2 mt-0.5">
+                                      {ep.synopsis}
+                                    </p>
                                   </div>
-                                  <div className="text-[10px] font-mono text-primary">
-                                    Timeline · {ep.year}
-                                  </div>
+                                </div>
+
+                                <div className="flex items-center justify-end gap-2 pt-2.5 border-t border-white/[0.06]">
+                                  {confirmDeleteId === ep.id ? (
+                                    <>
+                                      <span className="text-[11.5px] text-error mr-auto font-medium">
+                                        Yakin hapus memori ini?
+                                      </span>
+                                      <button
+                                        type="button"
+                                        disabled={isSavingCloud}
+                                        onClick={async () => {
+                                          setErrorMsg('');
+                                          try {
+                                            await onDeleteCustomEpisode(ep.id);
+                                            setConfirmDeleteId(null);
+                                            showSuccessNote('Memori Timeline berhasil dihapus.');
+                                          } catch {
+                                            setErrorMsg('Gagal menghapus memori Timeline.');
+                                          }
+                                        }}
+                                        className="px-3 py-1.5 rounded-lg bg-error-container text-error text-[12px] font-bold cursor-pointer"
+                                      >
+                                        Ya, Hapus
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteId(null)}
+                                        className="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface-variant text-[12px] font-semibold cursor-pointer"
+                                      >
+                                        Batal
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleStartEditEpisode(ep)}
+                                        className="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                      >
+                                        <span className="material-symbols-outlined text-[16px]">
+                                          edit
+                                        </span>
+                                        <span>Edit</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteId(ep.id)}
+                                        className="px-3.5 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-error-container text-on-surface-variant hover:text-error border border-white/[0.06] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                      >
+                                        <span className="material-symbols-outlined text-[16px]">
+                                          delete
+                                        </span>
+                                        <span>Hapus</span>
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               </div>
+                            ))}
 
-                              {confirmDeleteId === ep.id ? (
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    disabled={isSavingCloud}
-                                    onClick={async () => {
-                                      setErrorMsg('');
-                                      try {
-                                        await onDeleteCustomEpisode(ep.id);
-                                        if (editingMemory?.id === ep.id) resetMemoryForm();
-                                        setConfirmDeleteId(null);
-                                        setSaveSuccessNote('Memori Timeline berhasil dihapus.');
-                                        window.setTimeout(() => setSaveSuccessNote(''), 4000);
-                                      } catch {
-                                        setErrorMsg('Gagal menghapus memori Timeline.');
-                                      }
-                                    }}
-                                    className="px-2 py-1 rounded bg-error-container text-error text-[11px] font-bold cursor-pointer"
-                                  >
-                                    Hapus
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(null)}
-                                    className="px-2 py-1 rounded bg-surface-container-high text-on-surface-variant text-[11px] cursor-pointer"
-                                  >
-                                    Batal
-                                  </button>
+                          {manageFilter !== 'episode' &&
+                            customPolaroids.map((pol) => (
+                              <div
+                                key={pol.id}
+                                className="flex flex-col gap-3 p-3.5 rounded-xl bg-surface-container-low/60 border border-white/[0.07] hover:border-white/15 transition-colors"
+                              >
+                                <div className="flex items-start gap-3">
+                                  <ResilientImage
+                                    src={pol.imageUrl}
+                                    alt={pol.title}
+                                    className="w-20 h-16 rounded-lg object-cover shrink-0 bg-surface-container-high"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2 text-[10.5px] font-mono text-primary font-bold">
+                                      <span>POLAROID</span>
+                                      <span>·</span>
+                                      <span className="truncate">
+                                        {pol.date} · {pol.location}
+                                      </span>
+                                    </div>
+                                    <h4 className="font-headline-md text-[15px] text-on-surface font-bold truncate mt-0.5">
+                                      {pol.title}
+                                    </h4>
+                                    <p className="text-[12px] text-on-surface-variant line-clamp-2 mt-0.5">
+                                      {pol.caption}
+                                    </p>
+                                  </div>
                                 </div>
-                              ) : (
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleStartEditEpisode(ep)}
-                                    className={`p-1.5 rounded-lg cursor-pointer ${
-                                      editingMemory?.id === ep.id
-                                        ? 'bg-primary-container text-on-primary-container'
-                                        : 'text-on-surface-variant hover:text-primary hover:bg-white/[0.05]'
-                                    }`}
-                                    title="Edit memori"
-                                  >
-                                    <span className="material-symbols-outlined text-[17px]">
-                                      edit
-                                    </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(ep.id)}
-                                    className="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-white/[0.05] cursor-pointer"
-                                    title="Hapus"
-                                  >
-                                    <span className="material-symbols-outlined text-[17px]">
-                                      delete
-                                    </span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          ))}
 
-                          {customPolaroids.map((pol) => (
-                            <div
-                              key={pol.id}
-                              className={`flex items-center justify-between gap-2.5 p-2 rounded-lg bg-surface-container-lowest border text-[12px] ${
-                                editingMemory?.id === pol.id
-                                  ? 'border-primary-container'
-                                  : 'border-white/[0.06]'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <img
-                                  src={pol.imageUrl}
-                                  alt={pol.title}
-                                  className="w-10 h-10 rounded object-cover shrink-0 bg-surface-container-high"
-                                />
-                                <div className="min-w-0">
-                                  <div className="font-bold text-on-surface truncate">
-                                    {pol.title}
-                                  </div>
-                                  <div className="text-[10px] font-mono text-primary">
-                                    Polaroid · {pol.date}
-                                  </div>
+                                <div className="flex items-center justify-end gap-2 pt-2.5 border-t border-white/[0.06]">
+                                  {confirmDeleteId === pol.id ? (
+                                    <>
+                                      <span className="text-[11.5px] text-error mr-auto font-medium">
+                                        Yakin hapus Polaroid ini?
+                                      </span>
+                                      <button
+                                        type="button"
+                                        disabled={isSavingCloud}
+                                        onClick={async () => {
+                                          setErrorMsg('');
+                                          try {
+                                            await onDeleteCustomPolaroid(pol.id);
+                                            setConfirmDeleteId(null);
+                                            showSuccessNote('Polaroid berhasil dihapus.');
+                                          } catch {
+                                            setErrorMsg('Gagal menghapus Polaroid.');
+                                          }
+                                        }}
+                                        className="px-3 py-1.5 rounded-lg bg-error-container text-error text-[12px] font-bold cursor-pointer"
+                                      >
+                                        Ya, Hapus
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteId(null)}
+                                        className="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface-variant text-[12px] font-semibold cursor-pointer"
+                                      >
+                                        Batal
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleStartEditPolaroid(pol)}
+                                        className="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-primary-container text-on-surface hover:text-on-primary-container text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                      >
+                                        <span className="material-symbols-outlined text-[16px]">
+                                          edit
+                                        </span>
+                                        <span>Edit</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteId(pol.id)}
+                                        className="px-3.5 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-error-container text-on-surface-variant hover:text-error border border-white/[0.06] text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                      >
+                                        <span className="material-symbols-outlined text-[16px]">
+                                          delete
+                                        </span>
+                                        <span>Hapus</span>
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               </div>
-
-                              {confirmDeleteId === pol.id ? (
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    disabled={isSavingCloud}
-                                    onClick={async () => {
-                                      setErrorMsg('');
-                                      try {
-                                        await onDeleteCustomPolaroid(pol.id);
-                                        if (editingMemory?.id === pol.id) resetMemoryForm();
-                                        setConfirmDeleteId(null);
-                                        setSaveSuccessNote('Polaroid berhasil dihapus.');
-                                        window.setTimeout(() => setSaveSuccessNote(''), 4000);
-                                      } catch {
-                                        setErrorMsg('Gagal menghapus Polaroid.');
-                                      }
-                                    }}
-                                    className="px-2 py-1 rounded bg-error-container text-error text-[11px] font-bold cursor-pointer"
-                                  >
-                                    Hapus
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(null)}
-                                    className="px-2 py-1 rounded bg-surface-container-high text-on-surface-variant text-[11px] cursor-pointer"
-                                  >
-                                    Batal
-                                  </button>
-                                </div>
-                              ) : (
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleStartEditPolaroid(pol)}
-                                    className={`p-1.5 rounded-lg cursor-pointer ${
-                                      editingMemory?.id === pol.id
-                                        ? 'bg-primary-container text-on-primary-container'
-                                        : 'text-on-surface-variant hover:text-primary hover:bg-white/[0.05]'
-                                    }`}
-                                    title="Edit memori"
-                                  >
-                                    <span className="material-symbols-outlined text-[17px]">
-                                      edit
-                                    </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(pol.id)}
-                                    className="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-white/[0.05] cursor-pointer"
-                                    title="Hapus"
-                                  >
-                                    <span className="material-symbols-outlined text-[17px]">
-                                      delete
-                                    </span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          ))}
+                            ))}
                         </div>
                       )}
-                    </div>
-                  </div>
+                    </>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>

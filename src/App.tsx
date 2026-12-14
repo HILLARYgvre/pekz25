@@ -8,6 +8,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -27,6 +28,7 @@ import {
   type PolaroidMemory,
 } from './data/squadData';
 import { ambientAudio } from './utils/audio';
+import { snapPos, snapZoom } from './utils/imageLayout';
 import { Navbar, type NavSectionId } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { PolaroidMarquee } from './components/PolaroidMarquee';
@@ -110,7 +112,7 @@ export default function App() {
 
   // Admin Gate & Studio state (Password-only access)
   const [adminModalOpen, setAdminModalOpen] = useState(false);
-  const [adminInitialTab, setAdminInitialTab] = useState<'profile' | 'memory'>('profile');
+  const [adminInitialTab, setAdminInitialTab] = useState<'profile' | 'memory' | 'manage'>('profile');
   const [adminInitialMemberId, setAdminInitialMemberId] = useState<string | undefined>(undefined);
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
   const [isSavingCloud, setIsSavingCloud] = useState(false);
@@ -232,8 +234,9 @@ export default function App() {
   // Real-time Firestore listener: Cast Member profile overrides (Cindy's photo is permanently locked)
   useEffect(() => {
     const path = 'cast_members';
+    const q = query(collection(db, path), limit(32));
     const unsub = onSnapshot(
-      collection(db, path),
+      q,
       (snapshot) => {
         const overrideMap = new Map<string, Partial<CastMember>>();
         snapshot.forEach((docSnap) => {
@@ -245,6 +248,9 @@ export default function App() {
             handle: typeof data.handle === 'string' ? data.handle : undefined,
             instagramUrl: typeof data.instagramUrl === 'string' ? data.instagramUrl : undefined,
             linkedinUrl: typeof data.linkedinUrl === 'string' ? data.linkedinUrl : '',
+            imagePosX: typeof data.imagePosX === 'number' ? data.imagePosX : undefined,
+            imagePosY: typeof data.imagePosY === 'number' ? data.imagePosY : undefined,
+            imageZoom: typeof data.imageZoom === 'number' ? data.imageZoom : undefined,
           });
         });
 
@@ -252,14 +258,38 @@ export default function App() {
           CAST_MEMBERS.map((base) => {
             const ov = overrideMap.get(base.id);
             if (!ov) return base;
+            const isCindy = base.id === 'cindy';
+            const resolvedBio =
+              isCindy && (!ov.bio || ov.bio === 'PK & OSIS 2025 · SMA Negeri 1 Manado.')
+                ? base.bio
+                : (ov.bio ?? base.bio);
+            const resolvedHandle =
+              isCindy && (!ov.handle || ov.handle === '@cindy')
+                ? base.handle
+                : (ov.handle ?? base.handle);
+            const resolvedIg =
+              isCindy &&
+              (!ov.instagramUrl ||
+                ov.instagramUrl === 'https://instagram.com/cindy' ||
+                ov.instagramUrl === 'https://www.instagram.com/cindy')
+                ? base.instagramUrl
+                : (ov.instagramUrl ?? base.instagramUrl);
+            const resolvedLinkedin =
+              isCindy && !ov.linkedinUrl
+                ? base.linkedinUrl
+                : (ov.linkedinUrl ?? base.linkedinUrl);
+
             return {
               ...base,
               role: base.role,
-              bio: ov.bio ?? base.bio,
-              imageUrl: base.id === 'cindy' ? base.imageUrl : (ov.imageUrl ?? base.imageUrl),
-              handle: ov.handle ?? base.handle,
-              instagramUrl: ov.instagramUrl ?? base.instagramUrl,
-              linkedinUrl: ov.linkedinUrl ?? base.linkedinUrl,
+              bio: resolvedBio,
+              imageUrl: isCindy ? base.imageUrl : (ov.imageUrl ?? base.imageUrl),
+              imagePosX: snapPos(ov.imagePosX, snapPos(base.imagePosX, 50)),
+              imagePosY: snapPos(ov.imagePosY, snapPos(base.imagePosY, 0)),
+              imageZoom: snapZoom(ov.imageZoom, snapZoom(base.imageZoom, 100)),
+              handle: resolvedHandle,
+              instagramUrl: resolvedIg,
+              linkedinUrl: resolvedLinkedin,
               name: base.name,
               categories: base.categories,
             };
@@ -276,7 +306,7 @@ export default function App() {
   // Real-time Firestore listener: Custom Polaroids
   useEffect(() => {
     const path = 'custom_polaroids';
-    const q = query(collection(db, path), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
     const unsub = onSnapshot(
       q,
       (snapshot) => {
@@ -305,7 +335,7 @@ export default function App() {
   // Real-time Firestore listener: Custom Timeline Episodes
   useEffect(() => {
     const path = 'custom_episodes';
-    const q = query(collection(db, path), orderBy('createdAt', 'asc'));
+    const q = query(collection(db, path), orderBy('createdAt', 'asc'), limit(100));
     const unsub = onSnapshot(
       q,
       (snapshot) => {
@@ -338,7 +368,7 @@ export default function App() {
   // Real-time Firestore listener: Floating Guestbook Messages
   useEffect(() => {
     const path = 'guestbook_messages';
-    const q = query(collection(db, path), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
     const unsub = onSnapshot(
       q,
       (snapshot) => {
@@ -613,6 +643,9 @@ export default function App() {
     const lockedImageUrl =
       updated.id === 'cindy' && canonical ? canonical.imageUrl : updated.imageUrl;
     const lockedRole = canonical ? canonical.role : updated.role;
+    const posX = snapPos(updated.imagePosX, snapPos(canonical?.imagePosX, 50));
+    const posY = snapPos(updated.imagePosY, snapPos(canonical?.imagePosY, 0));
+    const zoom = snapZoom(updated.imageZoom, snapZoom(canonical?.imageZoom, 100));
 
     const path = `cast_members/${updated.id}`;
     setIsSavingCloud(true);
@@ -622,6 +655,9 @@ export default function App() {
         role: clampString(lockedRole, 60) || 'Pekak',
         bio: clampString(updated.bio, 280) || 'PK & OSIS 2025.',
         imageUrl: clampString(lockedImageUrl, 550000),
+        imagePosX: posX,
+        imagePosY: posY,
+        imageZoom: zoom,
         handle: clampString(updated.handle, 40) || `@${updated.id}`,
         instagramUrl: clampString(updated.instagramUrl, 240) || 'https://instagram.com/',
         linkedinUrl: clampString(updated.linkedinUrl, 240),
@@ -825,7 +861,20 @@ export default function App() {
 
             <PolaroidMarquee memories={allPolaroids} onSelectMemory={setSelectedMemory} />
 
-            <CastSection members={members} onSelectMember={setSelectedMember} />
+            <CastSection
+              members={members}
+              onSelectMember={setSelectedMember}
+              onOpenStudio={() => {
+                setAdminInitialTab('profile');
+                setAdminInitialMemberId(undefined);
+                setAdminModalOpen(true);
+              }}
+              onEditMember={(member) => {
+                setAdminInitialTab('profile');
+                setAdminInitialMemberId(member.id);
+                setAdminModalOpen(true);
+              }}
+            />
 
             <TimelineGallery episodes={allEpisodes} onWatchEpisode={setSelectedEpisode} />
 

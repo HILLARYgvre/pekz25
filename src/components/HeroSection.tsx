@@ -166,8 +166,9 @@ export function HeroSection({
               type="button"
             >
               <span
-                className="material-symbols-outlined text-[21px] sm:text-[22px]"
-                style={{ color: isInMyList ? '#46D369' : undefined }}
+                className={`material-symbols-outlined text-[21px] sm:text-[22px] ${
+                  isInMyList ? 'text-[#46D369]' : ''
+                }`}
               >
                 {isInMyList ? 'done' : 'add'}
               </span>

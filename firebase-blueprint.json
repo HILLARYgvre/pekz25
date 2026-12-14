@@ -49,6 +49,18 @@
           "maxLength": 240,
           "description": "Optional direct LinkedIn profile link."
         },
+        "imagePosX": {
+          "type": "integer",
+          "description": "Horizontal focal point percentage (0-100)."
+        },
+        "imagePosY": {
+          "type": "integer",
+          "description": "Vertical focal point percentage (0-100)."
+        },
+        "imageZoom": {
+          "type": "integer",
+          "description": "Profile portrait zoom percentage (100-170)."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time",
