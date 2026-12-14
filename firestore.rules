@@ -30,7 +30,7 @@ service cloud.firestore {
       return proof is string
         && proof.size() == 64
         && proof.matches('^[a-f0-9]{64}$')
-        && hashing.sha256('peksis25:' + proof).toBase64() == '1p1BiFMPcsGMd3EsOIMaZoqiRyh/69y9uAlbaC5e0Fo=';
+        && hashing.sha256('peksis25:' + proof).toBase64() == '1p1BiFMPcsGMd3EsOIMaZoqiRyh_69y9uAlbaC5e0Fo=';
     }
 
     function hasValidAdminBatch() {
