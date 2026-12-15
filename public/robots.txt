@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://peksis25.web.app/sitemap.xml

@@ -23,17 +23,17 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="relative w-full min-h-[100dvh] flex flex-col justify-between md:justify-end pt-16 pb-8 sm:pb-12 md:pb-14 overflow-hidden select-none bg-[#131313]"
+      className="relative w-full min-h-[100dvh] flex flex-col justify-between lg:justify-end pt-20 pb-10 sm:pb-12 lg:pb-14 gap-6 lg:gap-0 overflow-hidden select-none bg-[#131313]"
     >
       {/* Full-Height Seamless B&W Backdrop (All 16 Members Visible via object-contain, Right-Biased on Desktop) */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        className="relative md:absolute md:top-16 md:bottom-4 md:right-0 md:left-[3%] lg:left-[5%] z-0 pointer-events-none flex items-center justify-center md:justify-end"
+        className="relative lg:absolute lg:top-16 lg:bottom-4 lg:right-0 lg:left-[5%] z-0 pointer-events-none flex items-center justify-center lg:justify-end"
       >
         <div
-          className="w-full aspect-[16/9] md:aspect-auto md:h-full flex items-center justify-center md:justify-end"
+          className="w-full aspect-[16/9] lg:aspect-auto lg:h-full flex items-center justify-center lg:justify-end"
           style={{
             WebkitMaskImage:
               'linear-gradient(to bottom, rgba(0,0,0,0.96) 0%, black 4%, black 84%, transparent 100%)',
@@ -42,7 +42,7 @@ export function HeroSection({
           }}
         >
           <div
-            className="w-full h-full flex items-center justify-center md:justify-end"
+            className="w-full h-full flex items-center justify-center lg:justify-end"
             style={{
               WebkitMaskImage:
                 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.92) 3.5%, black 8%, black 95.5%, transparent 100%)',
@@ -55,7 +55,7 @@ export function HeroSection({
               alt="Foto hitam putih 365 days Peksis 25 PK & OSIS SMAN 1 Manado"
               fallbackLabel="PEKSIS 25"
               eager
-              className="w-full h-full object-contain object-center md:object-[right_35%] grayscale contrast-[1.08] brightness-[0.88] opacity-92"
+              className="w-full h-full object-contain object-center lg:object-[right_35%] grayscale contrast-[1.08] brightness-[0.88] opacity-92"
             />
           </div>
         </div>
@@ -64,7 +64,7 @@ export function HeroSection({
       {/* Atmospheric Blending Scrims — Keeps Bottom-Left Typography Crisp Without Hiding Group Faces */}
       <div
         aria-hidden="true"
-        className="hidden md:block absolute inset-0 z-10 pointer-events-none"
+        className="hidden lg:block absolute inset-0 z-10 pointer-events-none"
         style={{
           background:
             'radial-gradient(ellipse 50% 56% at 14% 90%, rgba(19,19,19,0.96) 0%, rgba(19,19,19,0.78) 48%, rgba(19,19,19,0) 100%)',
@@ -72,7 +72,7 @@ export function HeroSection({
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-36 md:h-48 z-10 pointer-events-none bg-gradient-to-t from-[#131313] via-[#131313]/75 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-36 lg:h-48 z-10 pointer-events-none bg-gradient-to-t from-[#131313] via-[#131313]/75 to-transparent"
       />
       <div
         aria-hidden="true"
@@ -80,7 +80,7 @@ export function HeroSection({
       />
 
       {/* Left-Aligned Cinema Billboard */}
-      <div className="relative z-20 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 -mt-6 sm:-mt-8 md:mt-0 my-auto md:my-0">
+      <div className="relative z-20 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 mt-auto lg:mt-0">
         <div className="max-w-xl flex flex-col gap-3 sm:gap-4">
           <motion.div
             initial={{ opacity: 0, y: 10 }}

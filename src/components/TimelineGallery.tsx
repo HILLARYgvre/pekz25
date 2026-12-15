@@ -213,7 +213,7 @@ export function TimelineGallery({ episodes, onWatchEpisode }: TimelineGalleryPro
           />
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <span className="text-on-surface-variant/75 font-mono text-[12px] flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[16px] text-primary-container">
               east
@@ -262,7 +262,7 @@ export function TimelineGallery({ episodes, onWatchEpisode }: TimelineGalleryPro
               role="button"
               tabIndex={0}
               data-episode-id={ep.id}
-              className="timeline-card-item group relative w-[300px] sm:w-[420px] shrink-0 aspect-[16/10] bg-surface-container rounded-xl border border-white/[0.08] overflow-hidden cursor-pointer shadow-lg hover:border-primary-container/50 hover:shadow-[0_18px_40px_rgba(229,9,20,0.28)] transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary-container"
+              className="timeline-card-item group relative w-[290px] sm:w-[400px] lg:w-[420px] shrink-0 aspect-[4/3] sm:aspect-[16/10] bg-surface-container rounded-xl border border-white/[0.08] overflow-hidden cursor-pointer shadow-lg hover:border-primary-container/50 hover:shadow-[0_18px_40px_rgba(229,9,20,0.28)] transition-all duration-300 focus-visible:ring-2 focus-visible:ring-primary-container"
             >
               <div className="image-reveal w-full h-full will-change-[clip-path]">
                 <div className="image-reveal-img w-full h-full">
@@ -286,22 +286,22 @@ export function TimelineGallery({ episodes, onWatchEpisode }: TimelineGalleryPro
               </div>
 
               {/* Half Shadow Slider Hover State (Always legible on mobile touch) */}
-              <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/90 to-transparent translate-y-0 sm:translate-y-[52%] sm:group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-4 sm:p-5 z-20">
-                <span className="text-[11px] font-mono text-primary font-semibold tracking-wider uppercase">
+              <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/90 to-transparent translate-y-0 sm:translate-y-[52%] sm:group-hover:translate-y-0 transition-transform duration-300 ease-out flex flex-col justify-end p-3.5 sm:p-5 z-20">
+                <span className="text-[10.5px] sm:text-[11px] font-mono text-primary font-semibold tracking-wider uppercase truncate">
                   {ep.dateLocation}
                 </span>
-                <h3 className="font-headline-md text-[17px] sm:text-[20px] leading-snug text-on-surface font-bold mt-0.5">
+                <h3 className="font-headline-md text-[16px] sm:text-[20px] leading-snug text-on-surface font-bold mt-0.5 line-clamp-1 sm:line-clamp-2">
                   {ep.title}
                 </h3>
                 <p className="text-[12px] sm:text-[13px] text-on-surface-variant line-clamp-2 mt-1 leading-relaxed">
                   {ep.synopsis}
                 </p>
-                <div className="flex items-center justify-between pt-2.5 sm:pt-3 mt-2 sm:mt-2.5 border-t border-white/10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="text-[11px] font-mono text-on-surface/75 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px]">location_on</span>
-                    {ep.location}
+                <div className="flex items-center justify-between gap-2 pt-2 sm:pt-3 mt-2 sm:mt-2.5 border-t border-white/10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                  <span className="text-[11px] font-mono text-on-surface/75 flex items-center gap-1 min-w-0 truncate">
+                    <span className="material-symbols-outlined text-[14px] shrink-0">location_on</span>
+                    <span className="truncate">{ep.location}</span>
                   </span>
-                  <span className="px-3 py-1 bg-primary-container text-on-primary-container rounded-md text-[11px] font-bold flex items-center gap-1">
+                  <span className="px-2.5 sm:px-3 py-1 bg-primary-container text-on-primary-container rounded-md text-[11px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap">
                     <span className="material-symbols-outlined text-[14px]">play_circle</span>
                     Buka Cerita
                   </span>

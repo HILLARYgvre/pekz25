@@ -63,7 +63,7 @@ export function Navbar({
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl border-b border-white/[0.06] transition-colors duration-300">
-      <div className="max-w-[1440px] mx-auto h-16 px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-6">
+      <div className="max-w-[1440px] mx-auto h-16 px-3 sm:px-8 lg:px-12 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Zone 1: Brand Wordmark */}
         <motion.button
           whileHover={{ scale: 1.03 }}
@@ -109,7 +109,7 @@ export function Navbar({
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <div
             title="Hitungan persahabatan sejak 28 April 2025"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] sm:text-[11.5px] tabular-nums text-on-surface-variant whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] sm:text-[11.5px] tabular-nums text-on-surface-variant whitespace-nowrap shrink-0"
           >
             <span className="font-bold text-on-surface">{days}H</span>
             <span aria-hidden="true" className="text-white/25">
